@@ -1,5 +1,5 @@
 import React from "react";
-import { Database, Cpu, Layers, Box, Terminal, Activity, Zap } from "lucide-react";
+import { Database, Cpu, Layers, FileSpreadsheet, Zap, ShieldCheck } from "lucide-react";
 
 interface PartnerItem {
   id: string;
@@ -10,33 +10,33 @@ interface PartnerItem {
 const partners: PartnerItem[] = [
   {
     id: "langgraph",
-    name: "LangGraph",
+    name: "LangGraph StateGraph",
     svg: <Layers className="h-5 w-5 text-foreground" />,
   },
   {
-    id: "fastapi",
-    name: "FastAPI",
+    id: "express",
+    name: "Express + Zod API",
     svg: <Zap className="h-5 w-5 text-emerald-500 fill-emerald-500/20" />,
   },
   {
-    id: "pytorch",
-    name: "PyTorch",
-    svg: <Activity className="h-5 w-5 text-orange-500" />,
-  },
-  {
-    id: "postgresql",
-    name: "PostgreSQL & pgvector",
-    svg: <Database className="h-5 w-5 text-blue-500" />,
-  },
-  {
-    id: "mlflow",
-    name: "MLflow",
+    id: "openrouter",
+    name: "OpenRouter Model Routing",
     svg: <Cpu className="h-5 w-5 text-indigo-500" />,
   },
   {
-    id: "docker",
-    name: "Docker",
-    svg: <Box className="h-5 w-5 text-sky-500" />,
+    id: "csv-xlsx",
+    name: "PapaParse CSV & ExcelJS XLSX",
+    svg: <FileSpreadsheet className="h-5 w-5 text-sky-500" />,
+  },
+  {
+    id: "evidence",
+    name: "Stage 8 Evidence Gate",
+    svg: <ShieldCheck className="h-5 w-5 text-emerald-500" />,
+  },
+  {
+    id: "storage",
+    name: "Versioned Local Repository",
+    svg: <Database className="h-5 w-5 text-blue-500" />,
   },
 ];
 

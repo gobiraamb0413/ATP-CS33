@@ -1,97 +1,107 @@
 import React, { useState } from "react";
-import { ArrowRight, X, FileText, CheckCircle2, Download, BookOpen } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/team/sarukan/components/ui/Button";
 import { Badge } from "@/team/sarukan/components/ui/Badge";
 import { cn } from "@/team/sarukan/services/utils";
 import { ScrollReveal } from "@/team/sarukan/components/ui/ScrollReveal";
 
-interface BlogPost {
+interface ArchitectureNote {
   id: string;
   title: string;
   summary: string;
   label: string;
   author: string;
   published: string;
-  url: string;
   image: string;
+  highlights: string[];
 }
 
-const blogData = {
-  tagline: "Research & Engineering",
-  heading: "Deep Dives into Autonomous Data Intelligence",
+const notesData = {
+  tagline: "Architecture Notes",
+  heading: "Inside the DevConcord RootCause Design",
   description:
-    "Explore technical whitepapers, architectural deep dives, and production benchmarks on LangGraph multi-agent systems, MCP data connectors, and SHAP explainability.",
-  buttonText: "Read Research Papers",
+    "Explore how DevConcord separates deterministic data engineering from LangGraph multi-agent synthesis, enforces join safety, and verifies every claim before generating Business Action Briefs.",
+  buttonText: "Open RootCause Studio",
   posts: [
     {
-      id: "post-1",
-      title: "Beyond the Chatbot: Why Applied Machine Learning Requires Multi-Agent Orchestration",
+      id: "note-1",
+      title: "Why Deterministic Math Must Precede Multi-Agent AI Reasoning",
       summary:
-        "Discover how a cyclical state machine of 6 specialized agents outperforms monolithic LLMs in data cleaning, feature engineering, and model validation.",
+        "How separating PapaParse/ExcelJS ingestion, IQR outlier detection, and KPI variance math from LLM synthesis prevents arithmetic hallucinations.",
       label: "Architecture",
-      author: "Nivethith Arasakumar",
-      published: "12 Oct 2025",
-      url: "#",
+      author: "Nivethith Arasakumar (M2)",
+      published: "ATP CS-33 Blueprint",
       image: "/images/blocks-feature01.png",
+      highlights: [
+        "All sums, means, medians, period deltas, and Pearson/Spearman correlations execute deterministically in TypeScript.",
+        "Every calculation emits an immutable EVD-* record storing the formula, columns, filters, and supporting rows.",
+        "Agents receive read-only evidence references rather than raw arithmetic authority.",
+      ],
     },
     {
-      id: "post-2",
-      title: "The Model Context Protocol (MCP) in Enterprise AI: Connecting Data to Autonomous Agents",
+      id: "note-2",
+      title: "Pre-Flight Join Validation & Controlled Data Cleaning Lineage",
       summary:
-        "How standardized MCP servers enable autonomous agents to securely query PostgreSQL, extract live schema metadata, and enforce row-level security.",
-      label: "MCP Standards",
-      author: "DevConcord Research Team",
-      published: "04 Oct 2025",
-      url: "#",
+        "Preventing silent M:N cartesian explosions and irreversible data loss using dry-run cell diffs and immutable v1 -> v2 dataset versioning.",
+      label: "Data Quality",
+      author: "DevConcord Platform Team",
+      published: "ATP CS-33 Spec",
       image: "/images/blocks-contact01.png",
+      highlights: [
+        "Dry-run cleaning previews show exact rows dropped and cells modified before committing a new version.",
+        "Join validation checks key type compatibility, null keys, duplicate cardinality (1:1, 1:N, N:1, M:N), and whitespace mismatches.",
+        "Original raw v1 data remains preserved and inspectable alongside cleaned versions.",
+      ],
     },
     {
-      id: "post-3",
-      title: "Guaranteeing Trust: Automated SHAP Explanations and Agent Self-Critique in High-Stakes ML",
+      id: "note-3",
+      title: "Stage 8 Evidence Critique & Fact-vs-Inference Action Briefs",
       summary:
-        "Unpacking our automated explainability pipeline: generating global and local feature attributions with evidence-based verification before deployment.",
-      label: "Explainability & Trust",
-      author: "Nivethith Arasakumar",
-      published: "22 Sep 2025",
-      url: "#",
+        "How Agent AG-05 audits every hypothesis citation and numeric value before Stage 9 compiles Markdown, JSON, and printable PDF briefs.",
+      label: "Verification",
+      author: "Nivethith Arasakumar (M2)",
+      published: "ATP CS-33 Spec",
       image: "/images/blocks-team01.png",
+      highlights: [
+        "Rejects non-existent EVD-* IDs, mismatched numbers, and unsupported definitive causal claims.",
+        "Conditional LangGraph edge triggers bounded retries back to Stage 7 with exact critique feedback.",
+        "Final briefs clearly separate Measured Facts from AI Interpretations and disclose limitations.",
+      ],
     },
-  ] as BlogPost[],
+  ] as ArchitectureNote[],
 };
 
 export const Blog: React.FC = () => {
-  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
-  const [downloadToast, setDownloadToast] = useState(false);
+  const [selectedNote, setSelectedNote] = useState<ArchitectureNote | null>(null);
+
   return (
     <section id="blog" className="py-20 md:py-28 bg-background px-6 md:px-12">
       <div className="max-w-7xl mx-auto">
-        
         <ScrollReveal variant="up" duration={1100} className="flex flex-col lg:flex-row items-start justify-between gap-8 mb-14">
           <div className="space-y-4 max-w-lg">
             <Badge variant="secondary" className="rounded-full font-medium">
-              {blogData.tagline}
+              {notesData.tagline}
             </Badge>
             <h2 className="text-3xl md:text-5xl font-bold tracking-tighter text-foreground leading-tight">
-              {blogData.heading}
+              {notesData.heading}
             </h2>
           </div>
           <div className="max-w-md space-y-4">
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed">
-              {blogData.description}
+              {notesData.description}
             </p>
-            <Button
-              onClick={() => setSelectedPost(blogData.posts[0])}
-              className="rounded-full gap-2 cursor-pointer"
-            >
-              <span>{blogData.buttonText}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link to="/workspace">
+              <Button className="rounded-full gap-2 cursor-pointer">
+                <span>{notesData.buttonText}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </ScrollReveal>
 
-        
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {blogData.posts.map((post, idx) => (
+          {notesData.posts.map((post, idx) => (
             <ScrollReveal
               key={post.id}
               variant="up"
@@ -100,7 +110,7 @@ export const Blog: React.FC = () => {
               className={cn("h-full", idx === 0 ? "md:col-span-2 lg:col-span-1" : "")}
             >
               <article
-                onClick={() => setSelectedPost(post)}
+                onClick={() => setSelectedNote(post)}
                 className="group relative flex flex-col rounded-3xl border border-border overflow-hidden bg-card hover:border-foreground/30 transition-all duration-300 hover:shadow-xl cursor-pointer select-none h-full"
               >
                 <div className="aspect-video overflow-hidden bg-muted">
@@ -108,13 +118,6 @@ export const Blog: React.FC = () => {
                     src={post.image}
                     alt={post.title}
                     className="h-full w-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      if (target.src.indexOf("firebasestorage") === -1) {
-                        const fname = post.image.split("/").pop();
-                        target.src = `https://firebasestorage.googleapis.com/v0/b/codewithmuhilandb.appspot.com/o/uploads%2F${fname}?alt=media`;
-                      }
-                    }}
                   />
                 </div>
 
@@ -151,28 +154,25 @@ export const Blog: React.FC = () => {
         </div>
       </div>
 
-      
-      {selectedPost && (
+      {selectedNote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-2xl space-y-6 text-foreground">
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div className="space-y-2">
                 <Badge variant="secondary" className="text-xs">
-                  {selectedPost.label}
+                  {selectedNote.label}
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
-                  {selectedPost.title}
+                  {selectedNote.title}
                 </h2>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">{selectedPost.author}</span>
+                  <span className="font-semibold text-foreground">{selectedNote.author}</span>
                   <span>·</span>
-                  <span>Published {selectedPost.published}</span>
-                  <span>·</span>
-                  <span>Peer-Reviewed Architecture</span>
+                  <span>{selectedNote.published}</span>
                 </div>
               </div>
               <button
-                onClick={() => setSelectedPost(null)}
+                onClick={() => setSelectedNote(null)}
                 className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
               >
                 <X className="h-5 w-5" />
@@ -182,56 +182,37 @@ export const Blog: React.FC = () => {
             <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
               <div>
                 <h4 className="font-bold text-foreground text-xs uppercase tracking-wider mb-1">
-                  Executive Abstract
+                  Overview
                 </h4>
-                <p>{selectedPost.summary}</p>
+                <p>{selectedNote.summary}</p>
               </div>
 
               <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2">
                 <h4 className="font-bold text-foreground text-xs uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Key Methodological Insights
+                  Implemented Design Principles
                 </h4>
                 <ul className="space-y-1.5 text-xs">
-                  <li className="flex items-start gap-2">
-                    <span className="text-foreground font-bold">1.</span>
-                    <span>State-machine coordination across 6 specialized agents eliminates single-point hallucination.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-foreground font-bold">2.</span>
-                    <span>Standardized Model Context Protocol (MCP) prevents SQL injection while granting autonomous schema inspection.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-foreground font-bold">3.</span>
-                    <span>SHAP TreeExplainer attributions guarantee compliance with EU AI Act and GDPR article 22.</span>
-                  </li>
+                  {selectedNote.highlights.map((h, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-foreground font-bold">{i + 1}.</span>
+                      <span>{h}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
-
-              {downloadToast && (
-                <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Whitepaper PDF download initiated for "{selectedPost.title}"
-                </div>
-              )}
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-border">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setDownloadToast(true);
-                  setTimeout(() => setDownloadToast(false), 4000);
-                }}
-                className="rounded-full gap-2 cursor-pointer"
-              >
-                <Download className="h-4 w-4" />
-                Download PDF
-              </Button>
+              <Link to="/workspace" onClick={() => setSelectedNote(null)}>
+                <Button variant="outline" size="sm" className="rounded-full gap-2 cursor-pointer">
+                  <span>Try in RootCause Studio</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
               <Button
                 size="sm"
-                onClick={() => setSelectedPost(null)}
+                onClick={() => setSelectedNote(null)}
                 className="rounded-full px-6 cursor-pointer"
               >
                 Close

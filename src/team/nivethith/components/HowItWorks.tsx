@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { Database, Brain, FileText, Check, ArrowRight } from "lucide-react";
 import { cn } from "@/team/sarukan/services/utils";
 import { ScrollReveal } from "@/team/sarukan/components/ui/ScrollReveal";
@@ -43,22 +44,22 @@ export const HowItWorks: React.FC = () => {
     {
       number: "01",
       icon: Database,
-      title: "Connect Data & State Goal",
+      title: "Ingest, Clean & Link Datasets",
       description:
-        "Connect relational databases, files, or vector stores via the Model Context Protocol (MCP). State your business question or objective in natural language — zero manual data prep.",
-      detail: "Supports File MCP (CSV, Parquet) and Database MCP (PostgreSQL, pgvector, Snowflake).",
+        "Upload CSV and multi-sheet XLSX files. Inspect deterministic column profiles, preview cell-level quality corrections, and validate relational joins before linking tables.",
+      detail: "Immutable v1 -> v2 cleaning audit trail and 1:1 / 1:N / M:N join validation.",
       mockup: (
         <div className="rounded-xl border border-border bg-background p-4 font-mono text-xs space-y-2 text-foreground">
           <div className="flex items-center gap-2 text-muted-foreground mb-3">
             <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-            <span>Ingesting datasets via MCP…</span>
+            <span>Profiling CSV &amp; XLSX datasets…</span>
           </div>
           {[
-            "Ingested 1,240,000 customer records",
-            "Schema validation & anomaly audit",
-            "Automated feature engineering & scaling",
-            "Target variable identified: churn_risk",
-            "Ready for Supervisor Agent",
+            "Parsed CSV + multi-sheet XLSX workbook",
+            "Flagged duplicates, nulls & casing splits",
+            "Dry-run diff previewed -> saved v2",
+            "Validated 1:1 join on record_key (100% match)",
+            "Ready for deterministic KPI & RootCause run",
           ].map((text, idx) => (
             <div
               key={text}
@@ -81,24 +82,24 @@ export const HowItWorks: React.FC = () => {
     {
       number: "02",
       icon: Brain,
-      title: "Multi-Agent Collaboration",
+      title: "9-Stage LangGraph RootCause",
       description:
-        "The Supervisor Agent plans the 9-stage ML lifecycle and coordinates specialized agents: Data Engineering, Data Science, ML Modeling, Explainability, and Research.",
-      detail: "Operates in an iterative loop: Plan → Execute → Experiment → Self-Critique.",
+        "Six specialized agents run deterministic KPI variance, segment contribution, and Pearson/Spearman driver checks before OpenRouter formulation and Stage 8 verification.",
+      detail: "Bounded retry loop blocks ungrounded claims or missing EVD-* citations.",
       mockup: (
         <div className="rounded-xl border border-border bg-background p-4 font-mono text-xs space-y-3 text-foreground">
           <div className="text-muted-foreground text-[10px] uppercase tracking-widest mb-1">
-            Supervisor Objective
+            Diagnostic Question
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-foreground border border-border font-medium">
-            "Identify major churn factors and train an explainable ensemble model"
+            "Why did net MRR change contract in Q4 across SaaS accounts?"
           </div>
           <div className="pt-1 space-y-1.5">
             {[
-              "[1] Data Engineer: Clean missing values & outlier clipping",
-              "[2] ML Engineer: Cross-validate XGBoost & CatBoost (AUC: 0.94)",
-              "[3] Explainability: Compute SHAP feature attributions",
-              "[4] Validation: Adversarial self-critique & evidence audit",
+              "[AG-02/03] Audit cleaning lineage & join coverage",
+              "[AG-04] Compute period delta & driver correlations",
+              "[AG-04] Formulate EVD-cited candidate hypotheses",
+              "[AG-05] Stage 8 critique: verify every EVD-* & number",
             ].map((task) => (
               <div key={task} className="flex items-center gap-2 text-muted-foreground">
                 <div className="h-1.5 w-1.5 rounded-full bg-foreground/30" />
@@ -112,22 +113,22 @@ export const HowItWorks: React.FC = () => {
     {
       number: "03",
       icon: FileText,
-      title: "Explainable Decisions & Reports",
+      title: "Audited Business Action Brief",
       description:
-        "Every prediction ships with transparent mathematical rationale, confidence bounds, and stakeholder-ready reports — ready for executive presentation or API deployment.",
-      detail: "Full auditability, MLflow registry logging, and SOC 2 / GDPR alignment.",
+        "Review a structured brief separating Measured Facts from AI Interpretations and Recommendations, inspect supporting rows per EVD-* ID, and export cleanly.",
+      detail: "Download as Markdown (.md), Audit Bundle (.json), or Print-Ready PDF.",
       mockup: (
         <div className="rounded-xl border border-border bg-background p-4 font-mono text-xs space-y-3 text-foreground">
           <div className="flex items-center gap-2">
             <Brain className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-muted-foreground">devconcord-churn-ensemble-v1.0</span>
+            <span className="text-muted-foreground">Business Action Brief Output</span>
           </div>
           <div className="space-y-1.5">
             {[
-              { label: "Model Accuracy (ROC-AUC)", value: "0.942 (Excellent)" },
-              { label: "Explainability Audit", value: "SHAP + LIME (100% ✓)" },
-              { label: "Self-Critique Check", value: "Passed (Zero Leakage ✓)" },
-              { label: "Executive Synthesis", value: "PDF & REST API Ready" },
+              { label: "Measured Facts", value: "EVD-KPI / EVD-PER / EVD-DRV" },
+              { label: "Interpretations", value: "Stage 8 Verified + Caveats" },
+              { label: "Limitations", value: "Explicitly Disclosed" },
+              { label: "Export Formats", value: ".MD · .JSON · Print PDF" },
             ].map(({ label, value }) => (
               <div key={label} className="flex justify-between">
                 <span className="text-muted-foreground">{label}</span>
@@ -136,9 +137,13 @@ export const HowItWorks: React.FC = () => {
             ))}
           </div>
           <div className="pt-2 border-t border-border">
-            <div className="px-3 py-1.5 rounded-lg bg-foreground text-background text-center text-[11px] font-semibold cursor-pointer hover:opacity-90 transition-opacity">
-              Export Executive Decision Report →
-            </div>
+            <Link
+              to="/workspace"
+              onClick={(e) => e.stopPropagation()}
+              className="block px-3 py-1.5 rounded-lg bg-foreground text-background text-center text-[11px] font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              Open RootCause Studio →
+            </Link>
           </div>
         </div>
       ),
@@ -154,22 +159,20 @@ export const HowItWorks: React.FC = () => {
       className="w-full py-20 md:py-28 px-6 md:px-12 bg-background scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto space-y-16">
-        
         <ScrollReveal variant="up" duration={1100} className="flex flex-col lg:flex-row items-start justify-between gap-8">
           <div className="space-y-4 max-w-lg">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-xs font-medium text-muted-foreground">
-              The DevConcord Approach
+              The DevConcord Workflow
             </span>
             <h2 className="text-3xl md:text-5xl font-bold tracking-tighter text-foreground leading-tight">
-              From raw data to trusted decisions in three steps.
+              From raw CSV &amp; XLSX exports to verified action briefs.
             </h2>
           </div>
           <p className="max-w-sm text-muted-foreground text-base md:text-lg leading-relaxed">
-            DevConcord automates the applied machine learning lifecycle — compressing weeks of manual data engineering and modeling into hours without sacrificing transparency.
+            Every analytical step is inspectable: deterministic calculations generate the evidence first, and multi-agent reasoning is audited before reaching your brief.
           </p>
         </ScrollReveal>
 
-        
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {steps.map((step, idx) => {
             const Icon = step.icon;
@@ -230,7 +233,6 @@ export const HowItWorks: React.FC = () => {
                     </p>
                   </div>
 
-                  
                   <div className={cn("transition-all duration-300", isActive ? "opacity-100" : "opacity-70")}>
                     {step.mockup}
                   </div>
@@ -256,7 +258,6 @@ export const HowItWorks: React.FC = () => {
           })}
         </div>
 
-        
         <div className="flex justify-center gap-2 pt-2">
           {[0, 1, 2].map((idx) => (
             <button

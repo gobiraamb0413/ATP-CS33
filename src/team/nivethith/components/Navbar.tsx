@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Zap, LayoutDashboard, BookOpen, DollarSign, Sun, Moon, Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Zap, LayoutDashboard, BookOpen, Layers, Sun, Moon, Menu, X } from "lucide-react";
 import { Button } from "@/team/sarukan/components/ui/Button";
 import { Switch } from "@/team/sarukan/components/ui/Switch";
 import { cn } from "@/team/sarukan/services/utils";
@@ -8,8 +9,8 @@ import { scrollToSection } from "@/team/sarukan/services/scroll";
 const navItems = [
   { id: "how-it-works", label: "How It Works", icon: Zap },
   { id: "features", label: "Capabilities", icon: LayoutDashboard },
-  { id: "integrations", label: "Integrations", icon: BookOpen },
-  { id: "pricing", label: "Pricing", icon: DollarSign },
+  { id: "integrations", label: "Architecture", icon: BookOpen },
+  { id: "pricing", label: "Modes", icon: Layers },
 ];
 
 export const Navbar: React.FC = () => {
@@ -113,10 +114,9 @@ export const Navbar: React.FC = () => {
       )}
     >
       <header className="max-w-7xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between relative">
-        
         <div className="flex items-center">
           <a
-            href="javascript:void(0)"
+            href="#hero"
             onClick={(e) => {
               e.preventDefault();
               setActiveSection("");
@@ -136,7 +136,6 @@ export const Navbar: React.FC = () => {
           </a>
         </div>
 
-        
         <nav className="hidden md:flex items-center">
           <div
             className={cn(
@@ -167,7 +166,6 @@ export const Navbar: React.FC = () => {
           </div>
         </nav>
 
-        
         <div className="flex items-center gap-3">
           <div className="hidden md:flex items-center gap-2">
             <Moon className={cn("h-4 w-4 transition-colors", isDark ? "text-foreground" : "text-muted-foreground")} />
@@ -176,24 +174,23 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-2">
-            <a href="/auth">
-              <Button variant="ghost" className="text-sm text-muted-foreground hover:text-foreground h-9 px-4">
-                Log in
+            <Link to="/dashboard">
+              <Button variant="ghost" className="text-xs text-muted-foreground hover:text-foreground h-9 px-3">
+                Team Dashboard
               </Button>
-            </a>
-            <a href="/dashboard">
+            </Link>
+            <Link to="/workspace">
               <Button className="h-9 px-4 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                Customer Panel
+                RootCause Studio
               </Button>
-            </a>
-            <a href="/auth">
+            </Link>
+            <Link to="/auth">
               <Button variant="outline" className="h-9 px-4 rounded-full text-xs font-semibold">
                 Sign in
               </Button>
-            </a>
+            </Link>
           </div>
 
-          
           <button
             className="md:hidden p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -204,7 +201,6 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl">
           <div className="max-w-7xl mx-auto px-6 py-4 space-y-1">
@@ -240,17 +236,24 @@ export const Navbar: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex gap-3 px-4 pb-2 pt-1">
-              <a href="/auth" className="flex-1">
-                <Button variant="outline" className="w-full rounded-full">
-                  Log in
+            <div className="grid grid-cols-1 gap-2 px-4 pb-2 pt-1">
+              <Link to="/workspace" onClick={() => setMobileMenuOpen(false)}>
+                <Button className="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white">
+                  Open RootCause Studio
                 </Button>
-              </a>
-              <a href="/auth" className="flex-1">
-                <Button className="w-full rounded-full">
-                  Get started
-                </Button>
-              </a>
+              </Link>
+              <div className="flex gap-2">
+                <Link to="/dashboard" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full rounded-full text-xs">
+                    Team Dashboard
+                  </Button>
+                </Link>
+                <Link to="/auth" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full rounded-full text-xs">
+                    Sign in
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

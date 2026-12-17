@@ -1,53 +1,45 @@
 import React, { useState } from "react";
-import { Zap, Github, Twitter, Linkedin, Youtube, ShieldCheck, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Zap, Github, ShieldCheck, X } from "lucide-react";
 import { GridBackground } from "@/team/sarukan/components/ui/GridBackground";
 import { scrollToSection } from "@/team/sarukan/services/scroll";
 
 interface FooterLink {
   label: string;
   href: string;
-  badge?: string;
+  isRoute?: boolean;
 }
 
 const footerLinks: Record<string, FooterLink[]> = {
-  Product: [
-    { label: "Autonomous Capabilities", href: "features" },
-    { label: "9-Stage ML Pipeline", href: "how-it-works" },
-    { label: "MCP Live Connectors", href: "integrations" },
-    { label: "Capability Matrix", href: "compare" },
-    { label: "Pricing Plans", href: "pricing" },
+  Workspace: [
+    { label: "RootCause Studio", href: "/workspace", isRoute: true },
+    { label: "Team Dashboard Demo", href: "/dashboard", isRoute: true },
+    { label: "Operator Sign In", href: "/auth", isRoute: true },
   ],
-  Platform: [
-    { label: "LangGraph Multi-Agent Engine", href: "features" },
-    { label: "SHAP & LIME Interpretability", href: "features" },
-    { label: "MLflow Experiment Tracking", href: "integrations" },
-    { label: "PostgreSQL & pgvector MCP", href: "integrations" },
-    { label: "Air-Gapped VPC Security", href: "faq" },
+  Architecture: [
+    { label: "9-Stage RootCause Pipeline", href: "how-it-works" },
+    { label: "6 Specialized Agents", href: "features" },
+    { label: "Technology Stack", href: "integrations" },
+    { label: "Workflow Comparison", href: "compare" },
   ],
-  Company: [
-    { label: "Founder: Nivethith Arasakumar", href: "hero" },
-    { label: "Research & Blog", href: "blog" },
-    { label: "Whitepapers", href: "blog" },
-    { label: "Documentation", href: "faq" },
-    { label: "Enterprise Inquiries", href: "pricing" },
+  Project: [
+    { label: "Execution Modes", href: "pricing" },
+    { label: "Architecture Notes", href: "blog" },
+    { label: "Technical FAQ", href: "faq" },
+    { label: "Top of Page", href: "hero" },
   ],
 };
-
-const socialLinks = [
-  { icon: Github, href: "https://github.com", label: "GitHub" },
-  { icon: Twitter, href: "https://twitter.com", label: "Twitter" },
-  { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
-  { icon: Youtube, href: "https://youtube.com", label: "YouTube" },
-];
 
 export const Footer: React.FC = () => {
   const [legalModalTitle, setLegalModalTitle] = useState<string | null>(null);
 
   const legalContent: Record<string, string> = {
-    "Privacy Policy": "DevConcord adheres strictly to enterprise-grade data privacy regulations including GDPR, CCPA, and ISO/IEC 27001. All multi-agent telemetry and vector data remain strictly within your isolated VPC deployment. We never retain customer training data or model weights.",
-    "Terms of Service": "By utilizing the DevConcord platform, enterprise customers receive guaranteed 99.99% uptime SLA, automated failover routing, end-to-end cryptographic audit logs, and dedicated LangGraph runtime infrastructure.",
-    "Security": "SOC 2 Type II certified. Zero-trust network access, end-to-end TLS 1.3 encryption in transit, AES-256 at rest, role-based access control (RBAC), and automated vulnerability assessments across all MCP bridge nodes.",
-    "Cookie Preferences": "DevConcord utilizes minimal, strictly necessary session cookies for authentication, theme persistence, and LangGraph workflow dashboard telemetry. No third-party ad tracking scripts are loaded.",
+    "Data Handling":
+      "DevConcord (ATP CS-33) processes uploaded CSV and XLSX datasets locally in gitignored runtime storage (.data/). Never upload confidential production PII unless running in an authorized local environment.",
+    "API Keys & Privacy":
+      "Model provider credentials (such as OPENROUTER_API_KEY) are loaded strictly from server-side environment variables, redacted from logs and API responses, and never bundled into frontend browser code.",
+    "Evidence Standard":
+      "All numeric KPI summaries, period deltas, segment breakdowns, and correlation scores are computed deterministically. Stage 8 audits AI interpretations against EVD-* citations before Business Action Brief export.",
   };
 
   const handleLinkClick = (href: string, e: React.MouseEvent) => {
@@ -66,10 +58,9 @@ export const Footer: React.FC = () => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 pt-16 pb-8">
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-14">
-          
           <div className="col-span-2 space-y-6">
             <a
-              href="javascript:void(0)"
+              href="#hero"
               onClick={(e) => {
                 e.preventDefault();
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -85,29 +76,27 @@ export const Footer: React.FC = () => {
             </a>
 
             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-              Autonomous multi-agent data intelligence platform. Transforming raw enterprise data into explainable, production-ready decisions.
+              Unified SaaS Engineering Intelligence &amp; RootCause Diagnostics Platform (ATP CS-33). Deterministic data analysis meets verified multi-agent synthesis.
             </p>
             <p className="text-xs text-muted-foreground/80 font-medium">
-              Architected and engineered by <span className="text-foreground font-semibold">Nivethith Arasakumar</span>.
+              Product Vision &amp; RootCause Architecture by{" "}
+              <span className="text-foreground font-semibold">Nivethith Arasakumar (M2)</span> and the ATP CS-33 Team.
             </p>
 
             <div className="flex items-center gap-3">
-              {socialLinks.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="h-9 w-9 rounded-full border border-zinc-200/60 dark:border-zinc-800/60 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
+              <a
+                href="https://github.com/gobiraamb0413/ATP-CS33"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="ATP CS-33 GitHub Repository"
+                className="h-9 px-3 rounded-full border border-zinc-200/60 dark:border-zinc-800/60 bg-muted/30 flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+              >
+                <Github className="h-4 w-4" />
+                <span>ATP-CS33 Repo</span>
+              </a>
             </div>
           </div>
 
-          
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title} className="space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground">
@@ -116,18 +105,22 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href="javascript:void(0)"
-                      onClick={(e) => handleLinkClick(link.href, e)}
-                      className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 cursor-pointer"
-                    >
-                      {link.label}
-                      {link.badge && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
-                          {link.badge}
-                        </span>
-                      )}
-                    </a>
+                    {link.isRoute ? (
+                      <Link
+                        to={link.href}
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+                      >
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={`#${link.href}`}
+                        onClick={(e) => handleLinkClick(link.href, e)}
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 cursor-pointer"
+                      >
+                        {link.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -135,11 +128,10 @@ export const Footer: React.FC = () => {
           ))}
         </div>
 
-        
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-zinc-200/50 dark:border-white/[0.08] text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} DevConcord, Inc. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} DevConcord (ATP CS-33 SDGP Team).</span>
           <div className="flex flex-wrap items-center gap-6">
-            {["Privacy Policy", "Terms of Service", "Security", "Cookie Preferences"].map((item) => (
+            {Object.keys(legalContent).map((item) => (
               <button
                 key={item}
                 type="button"
@@ -153,7 +145,6 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      
       {legalModalTitle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="relative w-full max-w-lg rounded-2xl border border-border bg-background p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
@@ -171,7 +162,7 @@ export const Footer: React.FC = () => {
               </button>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              {legalContent[legalModalTitle] || "Information updated for enterprise compliance."}
+              {legalContent[legalModalTitle]}
             </p>
             <div className="pt-2 flex justify-end">
               <button

@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { scrollToSection } from "@/team/sarukan/services/scroll";
 import { cn } from "@/team/sarukan/services/utils";
 import { ScrollReveal } from "@/team/sarukan/components/ui/ScrollReveal";
 
@@ -8,34 +6,31 @@ interface Integration {
   name: string;
   category: string;
   desc: string;
+  status: "Active" | "Planned";
 }
 
 const integrations: Integration[] = [
-  { name: "LangGraph", category: "AI & Orchestration", desc: "Multi-agent graph coordination engine with cyclical routing and shared state." },
-  { name: "PostgreSQL", category: "Data & Storage", desc: "Enterprise relational database for structured datasets and persistent agent metadata." },
-  { name: "pgvector", category: "Data & Storage", desc: "Vector-native semantic search across unstructured documents, research, and embeddings." },
-  { name: "MLflow", category: "MLOps", desc: "Automated experiment tracking, hyperparameter logging, and model registry governance." },
-  { name: "FastAPI", category: "Backend & API", desc: "High-throughput asynchronous REST and WebSocket runtime for streaming agent execution." },
-  { name: "Model Context Protocol", category: "AI & Orchestration", desc: "Standardized MCP connectors for File, Database, and Research tool execution." },
-  { name: "Scikit-learn", category: "MLOps", desc: "Core algorithms for automated data cleaning, validation, and baseline modeling." },
-  { name: "XGBoost & LightGBM", category: "MLOps", desc: "High-performance gradient boosting for automated tabular intelligence and classification." },
-  { name: "SHAP & LIME", category: "MLOps", desc: "Built-in mathematical explainability delivering global and local prediction rationale." },
-  { name: "Redis", category: "Data & Storage", desc: "In-memory caching, message queues, and high-velocity agent short-term memory." },
-  { name: "Docker", category: "MLOps", desc: "Containerized, isolated execution sandboxes ensuring 100% reproducible environments." },
-  { name: "Supabase Storage", category: "Data & Storage", desc: "Secure object storage for raw training datasets, model weights, and executive reports." },
+  { name: "LangGraph", category: "AI & Orchestration", desc: "Explicit 9-stage StateGraph orchestrating 6 specialized RootCause agents with conditional retries.", status: "Active" },
+  { name: "OpenRouter", category: "AI & Orchestration", desc: "Server-side replaceable model routing with timeouts, 429 retries, and deterministic fallback.", status: "Active" },
+  { name: "Scoped MCP Tools", category: "AI & Orchestration", desc: "Read-only dataset-scoped tool adapters for profile, lineage, join audit, KPI variance, and evidence lookup.", status: "Active" },
+  { name: "PapaParse CSV", category: "Data & Parsing", desc: "UTF-8/BOM CSV parser with structural validation, header sanitization, and whitespace defect preservation.", status: "Active" },
+  { name: "ExcelJS XLSX", category: "Data & Parsing", desc: "Multi-sheet OpenXML (.xlsx) workbook parser supporting worksheet discovery and formula/date extraction.", status: "Active" },
+  { name: "Express + Zod API", category: "Backend & API", desc: "Typed /api/v1 REST server sharing Zod contracts and standardized error envelopes with the React SPA.", status: "Active" },
+  { name: "Local File Repository", category: "Data & Parsing", desc: "Atomic versioned JSON storage (.data/) preserving raw uploads, v1->v2 cleaning history, and briefs.", status: "Active" },
+  { name: "PostgreSQL & pgvector", category: "Planned Roadmap", desc: "Planned database connector and vector store integration for live warehouse telemetry.", status: "Planned" },
 ];
 
 const categoryBadgeStyles: Record<string, string> = {
   "AI & Orchestration": "bg-foreground/10 text-foreground border-foreground/20",
-  "Data & Storage": "bg-muted text-muted-foreground border-border",
-  MLOps: "bg-muted text-muted-foreground border-border",
+  "Data & Parsing": "bg-muted text-muted-foreground border-border",
   "Backend & API": "bg-muted text-muted-foreground border-border",
+  "Planned Roadmap": "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
 };
 
 export const Integrations: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
-  const categories = ["All", "AI & Orchestration", "Data & Storage", "MLOps", "Backend & API"];
+  const categories = ["All", "AI & Orchestration", "Data & Parsing", "Backend & API", "Planned Roadmap"];
 
   const filteredIntegrations = integrations.filter(
     (item) => selectedCategory === "All" || item.category === selectedCategory
@@ -44,31 +39,32 @@ export const Integrations: React.FC = () => {
   return (
     <section id="integrations" className="w-full py-20 md:py-28 px-6 md:px-12 bg-background scroll-mt-20">
       <div className="max-w-7xl mx-auto space-y-16">
-        
         <ScrollReveal variant="up" duration={1100} className="flex flex-col lg:flex-row items-start justify-between gap-8">
           <div className="space-y-4 max-w-lg">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-xs font-medium text-muted-foreground">
-              Technology & MCP Ecosystem
+              Technology &amp; Architecture Stack
             </span>
             <h2 className="text-3xl md:text-5xl font-bold tracking-tighter text-foreground leading-tight">
-              Fits into your data stack. Not the other way around.
+              Built on deterministic TypeScript, LangGraph, and open standards.
             </h2>
           </div>
           <div className="max-w-sm space-y-4">
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed">
-              DevConcord connects directly to your databases, ML pipelines, and enterprise storage via open, standardized protocols.
+              Every active module below runs locally via standardized contracts, with future database connectors explicitly marked as planned roadmap items.
             </p>
             <a
-              href="javascript:void(0)"
-              onClick={(e) => scrollToSection("pricing", e)}
+              href="#compare"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("compare")?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="inline-flex items-center gap-2 text-sm font-semibold text-foreground border border-border rounded-full px-5 py-2.5 hover:bg-muted transition-colors cursor-pointer"
             >
-              View architecture specs →
+              Compare workflow capabilities →
             </a>
           </div>
         </ScrollReveal>
 
-        
         <ScrollReveal variant="fade" delay={120} duration={900} className="flex flex-wrap gap-2">
           {categories.map((cat) => (
             <button
@@ -86,7 +82,6 @@ export const Integrations: React.FC = () => {
           ))}
         </ScrollReveal>
 
-        
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredIntegrations.map((item, idx) => (
             <ScrollReveal
@@ -96,9 +91,7 @@ export const Integrations: React.FC = () => {
               duration={950}
               className="h-full"
             >
-              <div
-                className="group flex flex-col gap-4 p-5 rounded-2xl border border-border bg-card hover:border-foreground/30 hover:shadow-lg transition-all duration-200 cursor-pointer select-none h-full"
-              >
+              <div className="group flex flex-col gap-4 p-5 rounded-2xl border border-border bg-card hover:border-foreground/30 hover:shadow-lg transition-all duration-200 select-none h-full">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-muted border border-border flex items-center justify-center text-sm font-black text-foreground tracking-tight shrink-0 shadow-inner">
                     {item.name.slice(0, 2).toUpperCase()}
@@ -120,33 +113,19 @@ export const Integrations: React.FC = () => {
                   {item.desc}
                 </p>
 
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-foreground/50 group-hover:text-foreground transition-colors pt-2 border-t border-border/40">
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                  Integrated
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-foreground/70 pt-2 border-t border-border/40">
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      item.status === "Active" ? "bg-green-500" : "bg-amber-500"
+                    )}
+                  />
+                  {item.status === "Active" ? "Implemented & Active" : "Planned Roadmap"}
                 </div>
               </div>
             </ScrollReveal>
           ))}
         </div>
-
-        
-        <ScrollReveal variant="up" delay={200} duration={1100}>
-          <div className="rounded-3xl border border-border bg-muted/30 px-8 md:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center md:text-left">
-              <h3 className="text-xl font-bold text-foreground">Need custom data connectors?</h3>
-              <p className="text-sm text-muted-foreground">
-                Our Model Context Protocol (MCP) framework lets you connect proprietary databases, cloud buckets, and research feeds in minutes.
-              </p>
-            </div>
-            <a
-              href="javascript:void(0)"
-              onClick={(e) => scrollToSection("faq", e)}
-              className="shrink-0 px-6 py-3 border border-border rounded-full text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-            >
-              Read MCP Architecture →
-            </a>
-          </div>
-        </ScrollReveal>
       </div>
     </section>
   );

@@ -10,32 +10,32 @@ interface FAQItem {
 
 const faqList: FAQItem[] = [
   {
-    q: "What is DevConcord and how does it differ from conversational chatbots?",
-    a: "DevConcord is an autonomous, multi-agent data intelligence platform. Unlike standard chatbots that merely answer questions about data or suggest code snippets, DevConcord actually executes work. It coordinates 6 specialized autonomous agents through a LangGraph state machine to perform end-to-end data ingestion, feature engineering, model training, SHAP explainability, and executive reporting.",
+    q: "What is DevConcord and how does it differ from standard AI chatbots?",
+    a: "DevConcord is a file-based SaaS engineering and RootCause diagnostics platform. Instead of asking an LLM to guess numbers from pasted text, DevConcord parses CSV/XLSX files, runs deterministic profiling, cleaning, join validation, KPI variance, and correlation calculations, and only then uses a 9-stage LangGraph pipeline with Stage 8 evidence verification to synthesize a Business Action Brief.",
   },
   {
-    q: "How do the 6 autonomous agents collaborate?",
-    a: "Work is coordinated by a Supervisor Agent that delegates to 5 domain-specific subagents: Data Engineering (validation & cleaning), Data Science (EDA & feature transformations), Machine Learning (model training & hyperparameter tuning), Explainability (SHAP & LIME interpretability), and Report (executive synthesis). The agents operate via shared state with evidence-driven self-critique loops.",
+    q: "Who are the 6 specialized agents in the RootCause pipeline?",
+    a: "The pipeline coordinates six typed agents: AG-01 Supervisor & Planning Agent, AG-02 Data Ingestion & Quality Agent, AG-03 Schema Mapping & Join Agent, AG-04 KPI & Statistical RootCause Agent, AG-05 Evidence Critique & Validation Agent, and AG-06 Business Action Brief Agent.",
   },
   {
-    q: "What is the 9-stage machine learning lifecycle?",
-    a: "DevConcord automates nine discrete stages: 1. Dataset Ingestion, 2. Schema Validation, 3. Automated Cleaning, 4. Feature Engineering, 5. Model Training & Tuning, 6. Metric Evaluation, 7. Explainability & Bias Auditing, 8. Prediction & Risk Scoring, and 9. Executive & Technical Reporting.",
+    q: "What are the 9 stages of the RootCause pipeline?",
+    a: "1. Objective & Context Intake, 2. Dataset Profiling & Hygiene Audit, 3. Cleaning Lineage & Readiness Check, 4. Semantic Mapping & Join Integrity Audit, 5. Deterministic KPI & Variance Decomposition, 6. Usage & Outcome Driver Attribution, 7. RootCause Hypothesis Formulation, 8. Evidence Self-Critique & Claim Validation, and 9. Business Action Brief Synthesis.",
   },
   {
-    q: "How does the Model Context Protocol (MCP) layer work?",
-    a: "DevConcord uses Anthropic's open Model Context Protocol (MCP) to standardize external tool and data access. The File MCP handles CSV, Parquet, JSON, and PDF documents; the Database MCP provides real-time schema inspection and query execution across PostgreSQL, Supabase, and pgvector; and the Research MCP gathers academic literature and external industry signals.",
+    q: "How does DevConcord prevent AI hallucinations and invented metrics?",
+    a: "Every deterministic calculation emits an immutable EvidenceRecord (EVD-*). In Stage 8, the Evidence Critique & Validation Agent checks that every finding references valid EVD-* IDs, verifies quoted numeric figures against the Evidence Ledger within rounding tolerance, and blocks causal overreach—triggering a bounded retry or stripping unverified claims.",
   },
   {
-    q: "Are the ML models explainable or black boxes?",
-    a: "Every model trained or analyzed by DevConcord includes native SHAP (SHapley Additive exPlanations) and LIME interpretability. The platform generates both global feature importance rankings and local instance attributions, ensuring stakeholders understand precisely why a prediction was made before taking action.",
+    q: "Which file formats and data-quality workflows are supported?",
+    a: "You can upload UTF-8 CSV files and single- or multi-sheet Excel (.xlsx) workbooks. DevConcord profiles column types, missingness, duplicates, casing/whitespace defects, and IQR outliers, previews exact row/cell diffs before changing anything, and commits immutable cleaned versions (v1 -> v2) plus validated 1:1/1:N/M:N table joins.",
   },
   {
-    q: "How is my enterprise data protected?",
-    a: "Security is built into every architectural layer: TLS 1.3 encryption in transit, AES-256 at rest, strict Role-Based Access Control (RBAC), and row-level security policies. Enterprise customers can deploy DevConcord inside an air-gapped Virtual Private Cloud (VPC) or on-premise Kubernetes cluster where no data ever leaves your perimeter.",
+    q: "Do I need an OpenRouter API key to run and test DevConcord?",
+    a: "No. When OPENROUTER_API_KEY is configured in server-side .env, Stage 7 uses OpenRouter (or any OpenAI-compatible endpoint). When unconfigured, DevConcord runs in an explicitly badged deterministic-evidence fallback mode so every calculation, Stage 8 audit, and Business Action Brief export works locally at zero cost.",
   },
   {
-    q: "Can data scientists intervene or guide the agents?",
-    a: "Yes. DevConcord embraces human-in-the-loop governance. Data scientists and engineers can inspect agent reasoning traces, review intermediate feature transforms, approve model checkpoints, adjust hyperparameters, or run autonomous pipelines with confidence thresholds that pause for human sign-off on high-risk decisions.",
+    q: "How are API keys and uploaded datasets protected?",
+    a: "Provider keys are read exclusively on the backend Express server from environment variables, scrubbed from logs and error responses, and never exposed in browser bundles. Uploaded datasets and run traces are stored locally under gitignored .data/ storage with strict identifier checks preventing path traversal.",
   },
 ];
 
@@ -50,7 +50,6 @@ export const FAQ: React.FC = () => {
     <section id="faq" className="w-full py-20 md:py-28 px-6 md:px-12 bg-background">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col lg:flex-row items-start gap-16 mb-14">
-          
           <ScrollReveal variant="left" duration={1100} className="space-y-4 max-w-md lg:sticky lg:top-24">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-xs font-medium text-muted-foreground">
               FAQ
@@ -59,7 +58,7 @@ export const FAQ: React.FC = () => {
               Everything you need to know.
             </h2>
             <p className="text-muted-foreground leading-relaxed">
-              Can't find what you're looking for?{" "}
+              Have a question about the 9-stage pipeline or setup?{" "}
               <button
                 onClick={(e) => {
                   e.preventDefault();
@@ -67,12 +66,11 @@ export const FAQ: React.FC = () => {
                 }}
                 className="text-foreground underline underline-offset-4 hover:text-muted-foreground transition-colors cursor-pointer bg-transparent border-0 p-0 font-medium inline"
               >
-                Talk to our team →
+                Ask the assistant →
               </button>
             </p>
           </ScrollReveal>
 
-          
           <div className="flex-1 space-y-3 w-full">
             {faqList.map((item, idx) => {
               const isOpen = openIndex === idx;
