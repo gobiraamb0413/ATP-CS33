@@ -68,7 +68,7 @@ export const RootCauseAnnotation = Annotation.Root({
 
   // Run control & execution status
   status: Annotation<"running" | "succeeded" | "degraded_deterministic" | "failed" | "cancelled">,
-  providerMode: Annotation<"openrouter" | "openai_compatible" | "deterministic_fallback">,
+  providerMode: Annotation<"openrouter" | "openai_compatible" | "mock" | "deterministic_fallback">,
   modelUsed: Annotation<string>,
   retryCount: Annotation<number>,
   maxRetries: Annotation<number>,

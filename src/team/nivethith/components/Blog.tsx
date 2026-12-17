@@ -30,8 +30,8 @@ const notesData = {
       summary:
         "How separating PapaParse/ExcelJS ingestion, IQR outlier detection, and KPI variance math from LLM synthesis prevents arithmetic hallucinations.",
       label: "Architecture",
-      author: "Nivethith Arasakumar (M2)",
-      published: "ATP CS-33 Blueprint",
+      author: "Nivethith Arasakumar",
+      published: "Architecture Note",
       image: "/images/blocks-feature01.png",
       highlights: [
         "All sums, means, medians, period deltas, and Pearson/Spearman correlations execute deterministically in TypeScript.",
@@ -46,7 +46,7 @@ const notesData = {
         "Preventing silent M:N cartesian explosions and irreversible data loss using dry-run cell diffs and immutable v1 -> v2 dataset versioning.",
       label: "Data Quality",
       author: "DevConcord Platform Team",
-      published: "ATP CS-33 Spec",
+      published: "Technical Spec",
       image: "/images/blocks-contact01.png",
       highlights: [
         "Dry-run cleaning previews show exact rows dropped and cells modified before committing a new version.",
@@ -60,8 +60,8 @@ const notesData = {
       summary:
         "How Agent AG-05 audits every hypothesis citation and numeric value before Stage 9 compiles Markdown, JSON, and printable PDF briefs.",
       label: "Verification",
-      author: "Nivethith Arasakumar (M2)",
-      published: "ATP CS-33 Spec",
+      author: "Nivethith Arasakumar",
+      published: "Technical Spec",
       image: "/images/blocks-team01.png",
       highlights: [
         "Rejects non-existent EVD-* IDs, mismatched numbers, and unsupported definitive causal claims.",

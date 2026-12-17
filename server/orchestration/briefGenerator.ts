@@ -22,7 +22,7 @@ export interface BuildActionBriefParams {
   formulation: HypothesisFormulationOutput | null;
   critiqueVerdict: CritiqueVerdict | null;
   hygieneCaveats: string[];
-  providerMode: "openrouter" | "openai_compatible" | "deterministic_fallback";
+  providerMode: "openrouter" | "openai_compatible" | "mock" | "deterministic_fallback";
   modelUsed: string;
 }
 
@@ -112,6 +112,10 @@ export function buildBusinessActionBrief(params: BuildActionBriefParams): Busine
   if (providerMode === "deterministic_fallback") {
     limitationsSet.add(
       "Generated in deterministic-evidence mode (no live OpenRouter cloud LLM response was used); interpretations are template-synthesized directly from verified statistical calculations."
+    );
+  } else if (providerMode === "mock") {
+    limitationsSet.add(
+      "Generated using local deterministic mock AI provider (no external paid LLM API calls were made); interpretations reflect controlled evidence-grounded mock synthesis."
     );
   }
   limitationsSet.add(

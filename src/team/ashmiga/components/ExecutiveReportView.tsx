@@ -12,19 +12,171 @@ import {
   Terminal,
   Send
 } from "lucide-react";
+import type { BusinessActionBrief } from "@shared/contracts";
 import { Button } from "@/team/sarukan/components/ui/Button";
 import { StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 import { cn } from "@/team/sarukan/services/utils";
+import { workspaceApi } from "@/team/nivethith/services/apiClient";
 
 interface ExecutiveReportViewProps {
   scenario: StartupScenario;
+  liveBrief?: BusinessActionBrief | null;
 }
 
-export const ExecutiveReportView: React.FC<ExecutiveReportViewProps> = ({ scenario }) => {
+export const ExecutiveReportView: React.FC<ExecutiveReportViewProps> = ({ scenario, liveBrief }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const [copiedCodeType, setCopiedCodeType] = useState<string | null>(null);
   const [webhookSent, setWebhookSent] = useState<boolean>(false);
   const [pdfDownloaded, setPdfDownloaded] = useState<boolean>(false);
+
+  if (liveBrief) {
+    const handleCopyRealMarkdown = async () => {
+      try {
+        const md = await workspaceApi.fetchBriefExportText(liveBrief.briefId, "md");
+        await navigator.clipboard.writeText(md);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Fallback client-side Markdown formatting if clipboard/export call fails
+        const md = `# ${liveBrief.executiveHeadline}\n\nQuestion: ${liveBrief.businessQuestion}\n\n${liveBrief.measuredFacts
+          .map((f) => `- ${f.factId} [${f.evidenceRefs.join(", ")}]: ${f.statement}`)
+          .join("\n")}`;
+        await navigator.clipboard.writeText(md).catch(() => undefined);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    };
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+          <div>
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <FileText className="h-4 w-4 text-emerald-500" />
+              Persisted Business Action Brief ({liveBrief.briefId})
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Generated {new Date(liveBrief.generatedAt).toLocaleString()} · {liveBrief.providerMode} ({liveBrief.modelUsed})
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button variant="outline" size="sm" onClick={handleCopyRealMarkdown} className="h-8 text-xs gap-1.5">
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Copied Markdown" : "Copy Markdown"}
+            </Button>
+            <a
+              href={workspaceApi.getBriefExportUrl(liveBrief.briefId, "md")}
+              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md border border-border text-xs font-medium hover:bg-muted"
+            >
+              <Download className="h-3.5 w-3.5" />
+              .MD
+            </a>
+            <a
+              href={workspaceApi.getBriefExportUrl(liveBrief.briefId, "json")}
+              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md border border-border text-xs font-medium hover:bg-muted"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Audit .JSON
+            </a>
+            <a
+              href={workspaceApi.getBriefExportUrl(liveBrief.briefId, "html", true)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md bg-foreground text-background text-xs font-semibold hover:opacity-90"
+            >
+              Print / PDF View
+            </a>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border/80 bg-background p-6 space-y-6 shadow-sm">
+          <div className="space-y-2 pb-4 border-b border-border/60">
+            <div className="text-[11px] font-mono text-muted-foreground">
+              Dataset: {liveBrief.datasetContext.datasetName} (v{liveBrief.datasetContext.versionNumber}) · {liveBrief.datasetContext.rowCount.toLocaleString()} rows × {liveBrief.datasetContext.columnCount} cols · Run: {liveBrief.runId}
+            </div>
+            <h2 className="text-xl font-black tracking-tight text-foreground">{liveBrief.executiveHeadline}</h2>
+            <p className="text-xs text-muted-foreground">
+              <strong>Business Question:</strong> {liveBrief.businessQuestion}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              Measured Facts (Deterministic &amp; Audited)
+            </h4>
+            <div className="space-y-2">
+              {liveBrief.measuredFacts.map((fact) => (
+                <div key={fact.factId} className="p-3 rounded-xl border border-border/60 bg-muted/20 text-xs space-y-1">
+                  <div className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                    {fact.factId} · [{fact.evidenceRefs.join(", ")}]
+                  </div>
+                  <div className="text-foreground font-medium">{fact.statement}</div>
+                  <div className="text-[11px] text-muted-foreground font-mono">
+                    {fact.metricSummary} · Columns: {fact.columnsReferenced.join(", ")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              RootCause Interpretations ({liveBrief.aiInterpretations.length})
+            </h4>
+            {liveBrief.aiInterpretations.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No interpretations passed Stage 8 evidence critique.</p>
+            ) : (
+              <div className="space-y-2">
+                {liveBrief.aiInterpretations.map((interp) => (
+                  <div key={interp.findingId} className="p-3.5 rounded-xl border border-border/70 bg-background text-xs space-y-1">
+                    <div className="font-bold text-foreground">
+                      {interp.findingId}: {interp.title}{" "}
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted">
+                        {interp.confidenceLevel.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed">{interp.interpretation}</p>
+                    <p className="text-[11px] font-mono text-muted-foreground">
+                      Evidence: {interp.evidenceRefs.join(", ")} · Caveat: {interp.causalCaveat}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Prioritised Recommendations ({liveBrief.recommendations.length})
+            </h4>
+            <div className="space-y-2">
+              {liveBrief.recommendations.map((rec) => (
+                <div key={rec.recommendationId} className="p-3 rounded-xl border border-border/60 bg-muted/15 text-xs space-y-1">
+                  <div className="font-semibold text-foreground">
+                    [{rec.priority}] {rec.targetSegmentOrMetric}: {rec.action}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Expected impact: {rec.expectedImpact} · Evidence: {rec.supportingEvidenceRefs.join(", ")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-3 border-t border-border/60">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              Limitations &amp; Disclosures
+            </h4>
+            <ul className="list-disc pl-5 text-xs text-muted-foreground space-y-1">
+              {liveBrief.limitationsAndDisclosures.map((lim, i) => (
+                <li key={i}>{lim}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const summary = scenario.executiveSummary;
 

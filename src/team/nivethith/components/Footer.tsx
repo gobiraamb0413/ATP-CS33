@@ -35,7 +35,7 @@ export const Footer: React.FC = () => {
 
   const legalContent: Record<string, string> = {
     "Data Handling":
-      "DevConcord (ATP CS-33) processes uploaded CSV and XLSX datasets locally in gitignored runtime storage (.data/). Never upload confidential production PII unless running in an authorized local environment.",
+      "DevConcord processes uploaded CSV and XLSX datasets locally in gitignored runtime storage (.data/). Never upload confidential production PII unless running in an authorized local environment.",
     "API Keys & Privacy":
       "Model provider credentials (such as OPENROUTER_API_KEY) are loaded strictly from server-side environment variables, redacted from logs and API responses, and never bundled into frontend browser code.",
     "Evidence Standard":
@@ -76,11 +76,11 @@ export const Footer: React.FC = () => {
             </a>
 
             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-              Unified SaaS Engineering Intelligence &amp; RootCause Diagnostics Platform (ATP CS-33). Deterministic data analysis meets verified multi-agent synthesis.
+              Unified SaaS Engineering Intelligence &amp; RootCause Diagnostics Platform. Deterministic data analysis meets verified multi-agent synthesis.
             </p>
             <p className="text-xs text-muted-foreground/80 font-medium">
-              Product Vision &amp; RootCause Architecture by{" "}
-              <span className="text-foreground font-semibold">Nivethith Arasakumar (M2)</span> and the ATP CS-33 Team.
+              Built by{" "}
+              <span className="text-foreground font-semibold">Nivethith Arasakumar</span> and the DevConcord Engineering Team.
             </p>
 
             <div className="flex items-center gap-3">
@@ -88,11 +88,11 @@ export const Footer: React.FC = () => {
                 href="https://github.com/gobiraamb0413/ATP-CS33"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="ATP CS-33 GitHub Repository"
+                aria-label="DevConcord GitHub Repository"
                 className="h-9 px-3 rounded-full border border-zinc-200/60 dark:border-zinc-800/60 bg-muted/30 flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
               >
                 <Github className="h-4 w-4" />
-                <span>ATP-CS33 Repo</span>
+                <span>GitHub Repository</span>
               </a>
             </div>
           </div>
@@ -129,7 +129,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-zinc-200/50 dark:border-white/[0.08] text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} DevConcord (ATP CS-33 SDGP Team).</span>
+          <span>© {new Date().getFullYear()} DevConcord. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-6">
             {Object.keys(legalContent).map((item) => (
               <button

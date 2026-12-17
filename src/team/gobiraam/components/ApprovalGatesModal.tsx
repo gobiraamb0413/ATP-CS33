@@ -5,6 +5,7 @@ import {
   XCircle,
   X
 } from "lucide-react";
+import type { RootCauseRunRecord } from "@shared/contracts";
 import { Button } from "@/team/sarukan/components/ui/Button";
 import { StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 
@@ -12,6 +13,8 @@ interface ApprovalGatesModalProps {
   isOpen: boolean;
   onClose: () => void;
   scenario: StartupScenario;
+  liveRun?: RootCauseRunRecord | null;
+  operatorName?: string;
   onApprove: (notes: string) => void;
   onReject: (reason: string) => void;
 }
@@ -19,13 +22,18 @@ interface ApprovalGatesModalProps {
 export const ApprovalGatesModal: React.FC<ApprovalGatesModalProps> = ({
   isOpen,
   onClose,
+  liveRun,
+  operatorName = "Operator",
   onApprove,
   onReject
 }) => {
   const [reviewerNotes, setReviewerNotes] = useState<string>("");
-  const [reviewerName, setReviewerName] = useState<string>("Alex Rivera (Lead DevOps / CTO)");
+  const [reviewerName, setReviewerName] = useState<string>(operatorName);
 
   if (!isOpen) return null;
+
+  const primaryRecommendation = liveRun?.actionBrief?.recommendations?.[0];
+  const topEvidence = liveRun?.evidenceLedger?.slice(0, 3) || [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
@@ -61,11 +69,17 @@ export const ApprovalGatesModal: React.FC<ApprovalGatesModalProps> = ({
         <div className="space-y-4">
           <div className="p-4 rounded-xl border border-border/80 bg-muted/30 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-              <span>Proposed High-Impact Operational Action:</span>
-              <span className="text-[11px] font-mono text-muted-foreground">Gate ID: GATE-AUTO-409</span>
+              <span>{liveRun ? "Recommended Investigation Action:" : "Preview Gate Action (Sample Scenario):"}</span>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                {liveRun ? `Run ID: ${liveRun.runId}` : "Sample Preview Gate"}
+              </span>
             </div>
             <p className="text-xs text-foreground font-mono bg-background/80 p-3 rounded-lg border border-border/60 leading-relaxed">
-              Auto-reconfigure PostgreSQL connection pool from 20 to 65 handles and deploy Redis ingestion backpressure threshold at 10,000 pending stream records.
+              {primaryRecommendation
+                ? `[${primaryRecommendation.priority}] ${primaryRecommendation.action} (Expected: ${primaryRecommendation.expectedImpact})`
+                : liveRun
+                  ? `Review verified Business Action Brief findings for "${liveRun.question}".`
+                  : "Sample preview gate — run an investigation in /workspace to inspect real recommendations and evidence."}
             </p>
           </div>
 
@@ -75,16 +89,20 @@ export const ApprovalGatesModal: React.FC<ApprovalGatesModalProps> = ({
                 Evidence Foundation
               </span>
               <p className="text-xs text-foreground font-medium">
-                Backed by <strong>EVD-01 &amp; EVD-02</strong>: 410% latency surge tied to connection exhaustion (p = 0.00012).
+                {topEvidence.length > 0
+                  ? `Backed by ${topEvidence.map((e) => e.evidenceId).join(", ")}: ${topEvidence[0].measuredFact}`
+                  : "No live EVD-* records loaded in this preview gate."}
               </p>
             </div>
 
             <div className="p-3 rounded-xl border border-border/60 bg-muted/20 space-y-1">
               <span className="text-[10px] uppercase font-mono text-muted-foreground block">
-                Rollback &amp; Recovery Policy
+                Critique Verification Gate
               </span>
               <p className="text-xs text-foreground font-medium">
-                Autonomous canary rollback enabled if error rate &gt; 0.5% over 5-minute sampling window.
+                {liveRun?.critiqueSummary
+                  ? `Stage 8 verified ${liveRun.critiqueSummary.verifiedClaimCount} claim(s); rejected ${liveRun.critiqueSummary.rejectedClaimCount}.`
+                  : "Stage 8 anti-hallucination verification runs automatically before brief publication."}
               </p>
             </div>
           </div>

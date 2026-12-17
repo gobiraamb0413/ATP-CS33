@@ -5,13 +5,19 @@ import type { ServerConfig } from "../config/env";
 import { AppError } from "../utils/errors";
 import { ingestBufferIntoRepository } from "./datasets";
 import { renderBriefAsPrintableHtml } from "../orchestration/briefGenerator";
+import type { LlmProviderClient } from "../orchestration/modelProvider";
+import { answerGroundedCopilotQuery } from "../orchestration/sharedAiService";
 
 /**
  * Backwards-compatible endpoints for legacy calls from `src/team/sarukan/services/api.ts`
- * (`Hero.tsx` and `ChatWidget.tsx`). Returns truthful workspace state rather than fabricated
- * ML model accuracy numbers.
+ * (`Hero.tsx` and `ChatWidget.tsx`). Routes through shared backend state and AI service
+ * rather than returning fabricated ML accuracy numbers.
  */
-export function createDemoCompatRouter(config: ServerConfig, repo: FileRepository): Router {
+export function createDemoCompatRouter(
+  config: ServerConfig,
+  repo: FileRepository,
+  overrideLlmClient?: LlmProviderClient
+): Router {
   const router = Router();
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -51,7 +57,7 @@ export function createDemoCompatRouter(config: ServerConfig, repo: FileRepositor
 
       res.json({
         user_id: "operator_local",
-        project_id: "devconcord_atp_cs33",
+        project_id: "devconcord_workspace",
         workspace_id: "ws_rootcause_studio",
         dataset_version: latestVersion
           ? {
@@ -84,23 +90,29 @@ export function createDemoCompatRouter(config: ServerConfig, repo: FileRepositor
     }
   });
 
-  router.post("/demo/chat", async (req, res) => {
-    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
-    const datasets = await repo.listDatasets();
-    const runs = await repo.listRuns();
-    const providerLabel = config.llm.isConfigured
-      ? `${config.llm.providerType} (${config.llm.model})`
-      : `deterministic evidence mode (configure OPENROUTER_API_KEY in .env for live LLM synthesis)`;
+  router.post("/demo/chat", async (req, res, next) => {
+    try {
+      const rawMessage = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+      const question = rawMessage || "Summarize current workspace status and datasets.";
+      const aiResponse = await answerGroundedCopilotQuery({
+        config,
+        repo,
+        input: {
+          question,
+          contextSurface: "chat_widget",
+        },
+        llmClient: overrideLlmClient,
+      });
 
-    res.json({
-      reply:
-        `DevConcord Backend Online · Routing: **${providerLabel}**.\n\n` +
-        `• Loaded Datasets: **${datasets.length}**\n` +
-        `• Completed/Recorded RootCause Runs: **${runs.length}**\n\n` +
-        (message
-          ? `To investigate *"${message.slice(0, 120)}"* against real uploaded CSV/XLSX data with verifiable evidence citations, open the **RootCause Workspace (/workspace)**.`
-          : `Open the **RootCause Workspace (/workspace)** to upload CSV/XLSX files, profile & clean quality defects, link datasets, and run the 9-stage RootCause diagnostics pipeline.`),
-    });
+      res.json({
+        reply: aiResponse.reply,
+        providerMode: aiResponse.providerMode,
+        modelUsed: aiResponse.modelUsed,
+        groundedIn: aiResponse.groundedIn,
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.get("/demo/report/pdf", async (_req, res, next) => {

@@ -56,9 +56,9 @@ const row2: ScenarioHighlight[] = [
     agentOwner: "Deterministic Evidence Builder",
   },
   {
-    quote: "Developed collaboratively across five ATP CS-33 workspaces preserving clean module boundaries between landing, auth, dashboard, audit, and studio.",
-    title: "Modular Team Architecture",
-    stageTag: "ATP CS-33",
+    quote: "Built with clean modular boundaries connecting landing, authentication, diagnostics studio, evidence auditing, and executive reporting.",
+    title: "Modular Platform Architecture",
+    stageTag: "End-to-End",
     agentOwner: "DevConcord Engineering Team",
   },
 ];

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import {
   Target,
   Layers,
@@ -7,8 +8,11 @@ import {
   FileText,
   History,
   Settings as SettingsIcon,
-  Database
+  Database,
+  RefreshCw,
+  ArrowRight
 } from "lucide-react";
+import type { DashboardOverviewResponse } from "@shared/contracts";
 import { DashboardHeader } from "@/team/gobiraam/components/DashboardHeader";
 import { ObjectiveIntake } from "@/team/gobiraam/components/ObjectiveIntake";
 import { TaskGraphView } from "@/team/gobiraam/components/TaskGraphView";
@@ -22,6 +26,7 @@ import { AgentCopilotDrawer } from "@/team/ashmiga/components/AgentCopilotDrawer
 import { ApprovalGatesModal } from "@/team/gobiraam/components/ApprovalGatesModal";
 import { STARTUP_SCENARIOS, StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 import { cn } from "@/team/sarukan/services/utils";
+import { workspaceApi, ApiClientError } from "@/team/nivethith/services/apiClient";
 
 type TabId = "intake" | "graph" | "fleet" | "evidence" | "report" | "connectors" | "history" | "settings";
 
@@ -29,11 +34,69 @@ export const Dashboard: React.FC = () => {
   const [currentScenario, setCurrentScenario] = useState<StartupScenario>(STARTUP_SCENARIOS[0]);
   const [activeTab, setActiveTab] = useState<TabId>("intake");
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
-  const [runStatus, setRunStatus] = useState<"idle" | "running" | "waiting_approval" | "completed">("waiting_approval");
-  const [pendingApprovalsCount, setPendingApprovalsCount] = useState<number>(1);
+  const [runStatus, setRunStatus] = useState<"idle" | "running" | "waiting_approval" | "completed">("idle");
+  const [pendingApprovalsCount, setPendingApprovalsCount] = useState<number>(0);
   const [isGateModalOpen, setIsGateModalOpen] = useState<boolean>(false);
   const [isCopilotOpen, setIsCopilotOpen] = useState<boolean>(false);
   const [settings, setSettings] = useState<SystemSettingsState>(DEFAULT_SETTINGS);
+
+  const [operatorName] = useState<string>(() => {
+    if (typeof window === "undefined") return "Operator";
+    try {
+      const raw = localStorage.getItem("devconcord_session");
+      if (!raw) return "Operator";
+      const parsed = JSON.parse(raw);
+      return parsed?.display_name || parsed?.email || "Operator";
+    } catch {
+      return "Operator";
+    }
+  });
+
+  const [liveOverview, setLiveOverview] = useState<DashboardOverviewResponse | null>(null);
+  const [selectedLiveRunId, setSelectedLiveRunId] = useState<string | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState<boolean>(true);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+
+  const loadDashboardOverview = useCallback(async () => {
+    setOverviewLoading(true);
+    setOverviewError(null);
+    try {
+      const overview = await workspaceApi.getDashboardOverview();
+      setLiveOverview(overview);
+      if (overview.runs.length > 0 && !selectedLiveRunId) {
+        setSelectedLiveRunId(overview.runs[0].runId);
+        setRunStatus("completed");
+        setPendingApprovalsCount(0);
+      }
+    } catch (err) {
+      setOverviewError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Backend API unreachable; showing local sample preview."
+      );
+    } finally {
+      setOverviewLoading(false);
+    }
+  }, [selectedLiveRunId]);
+
+  useEffect(() => {
+    void loadDashboardOverview();
+  }, [loadDashboardOverview]);
+
+  const selectedLiveRun =
+    liveOverview?.runs.find((r) => r.runId === selectedLiveRunId) || liveOverview?.runs[0] || null;
+  const activeLiveBrief =
+    (selectedLiveRun?.briefId
+      ? liveOverview?.briefs.find((b) => b.briefId === selectedLiveRun.briefId)
+      : undefined) ||
+    liveOverview?.briefs[0] ||
+    null;
+  const activeLiveDataset =
+    (selectedLiveRun
+      ? liveOverview?.datasets.find((d) => d.datasetId === selectedLiveRun.datasetId)
+      : undefined) ||
+    liveOverview?.datasets[0] ||
+    null;
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
@@ -91,7 +154,14 @@ export const Dashboard: React.FC = () => {
     setActiveTab("intake");
   };
 
-  const handleLoadPastRun = () => {
+  const handleLoadPastRun = (runId: string) => {
+    if (liveOverview?.runs.some((r) => r.runId === runId)) {
+      setSelectedLiveRunId(runId);
+      setRunStatus("completed");
+      setPendingApprovalsCount(0);
+      setActiveTab("report");
+      return;
+    }
     const found = STARTUP_SCENARIOS.find((s) => s.id === "saas-churn") || STARTUP_SCENARIOS[0];
     setCurrentScenario(found);
     setRunStatus("completed");
@@ -124,6 +194,9 @@ export const Dashboard: React.FC = () => {
         onOpenApprovals={() => setIsGateModalOpen(true)}
         onOpenSettings={() => setActiveTab("settings")}
         runStatus={runStatus}
+        workspaceLabel={liveOverview ? "RootCause Studio & Overview" : "DevConcord Preview"}
+        environmentBadge={liveOverview ? liveOverview.aiProvider.provider : "offline"}
+        operatorName={operatorName}
       />
 
       <div className="border-b border-border/80 bg-background/50 backdrop-blur-sm sticky top-[57px] z-30 px-4 sm:px-8">
@@ -160,6 +233,50 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
+      <div className="border-b border-border/60 bg-muted/20 px-4 sm:px-8 py-2">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 font-mono">
+            {liveOverview ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                  Backend Synced
+                </span>
+                <span className="text-muted-foreground">
+                  {liveOverview.counts.datasets} datasets · {liveOverview.counts.runs} runs · {liveOverview.counts.briefs} briefs · {liveOverview.counts.evidenceRecords} EVD records
+                </span>
+                <span className="hidden md:inline text-[11px] px-2 py-0.5 rounded bg-background border border-border text-muted-foreground">
+                  AI: {liveOverview.aiProvider.configured ? `${liveOverview.aiProvider.provider} (${liveOverview.aiProvider.model})` : "deterministic_fallback"}
+                </span>
+              </>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400">
+                {overviewLoading
+                  ? "Syncing backend telemetry (/api/v1/dashboard/overview)..."
+                  : overviewError || "Backend offline — displaying local sample scenario preview."}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadDashboardOverview()}
+              disabled={overviewLoading}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-[11px] font-medium cursor-pointer"
+            >
+              <RefreshCw className={cn("h-3 w-3", overviewLoading && "animate-spin")} />
+              Refresh
+            </button>
+            <Link
+              to="/workspace"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-foreground text-background text-[11px] font-semibold hover:opacity-90"
+            >
+              Open RootCause Studio
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6">
         {activeTab === "intake" && (
           <ObjectiveIntake
@@ -184,19 +301,29 @@ export const Dashboard: React.FC = () => {
         )}
 
         {activeTab === "evidence" && (
-          <EvidenceLedger scenario={currentScenario} />
+          <EvidenceLedger scenario={currentScenario} liveRun={selectedLiveRun} />
         )}
 
         {activeTab === "report" && (
-          <ExecutiveReportView scenario={currentScenario} />
+          <ExecutiveReportView scenario={currentScenario} liveBrief={activeLiveBrief} />
         )}
 
         {activeTab === "connectors" && (
-          <DataConnectorsView />
+          <DataConnectorsView
+            liveDatasets={liveOverview?.datasets}
+            storage={liveOverview?.storage}
+            aiProvider={liveOverview?.aiProvider}
+            onRefreshDashboard={loadDashboardOverview}
+          />
         )}
 
         {activeTab === "history" && (
-          <RunHistoryView onLoadRun={handleLoadPastRun} />
+          <RunHistoryView
+            onLoadRun={handleLoadPastRun}
+            liveRuns={liveOverview?.runs}
+            datasets={liveOverview?.datasets}
+            selectedRunId={selectedLiveRun?.runId}
+          />
         )}
 
         {activeTab === "settings" && (
@@ -210,7 +337,7 @@ export const Dashboard: React.FC = () => {
       <button
         onClick={() => setIsCopilotOpen(true)}
         className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-foreground text-background font-semibold text-xs shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer border border-border"
-        title="Open DevConcord Data Science Copilot"
+        title="Open DevConcord Shared AI Copilot"
       >
         <Bot className="h-4 w-4 text-emerald-400" />
         <span>Ask Copilot</span>
@@ -220,12 +347,19 @@ export const Dashboard: React.FC = () => {
         isOpen={isCopilotOpen}
         onClose={() => setIsCopilotOpen(false)}
         scenario={currentScenario}
+        activeDatasetId={activeLiveDataset?.datasetId}
+        activeDatasetName={activeLiveDataset?.name}
+        activeRunId={selectedLiveRun?.runId}
+        activeBriefId={activeLiveBrief?.briefId}
+        aiProvider={liveOverview?.aiProvider}
       />
 
       <ApprovalGatesModal
         isOpen={isGateModalOpen}
         onClose={() => setIsGateModalOpen(false)}
         scenario={currentScenario}
+        liveRun={selectedLiveRun}
+        operatorName={operatorName}
         onApprove={handleApproveGate}
         onReject={handleRejectGate}
       />

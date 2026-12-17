@@ -41,7 +41,7 @@ export const HealthResponseSchema = z.object({
   }),
   aiProvider: z.object({
     configured: z.boolean(),
-    provider: z.enum(["openrouter", "openai_compatible", "unconfigured"]),
+    provider: z.enum(["openrouter", "openai_compatible", "mock", "unconfigured"]),
     model: z.string(),
     baseUrlHost: z.string(),
     fallbackMode: z.enum(["deterministic", "strict"]),
@@ -457,7 +457,7 @@ export interface BusinessActionBrief {
   briefId: string;
   runId: string;
   generatedAt: string;
-  providerMode: "openrouter" | "openai_compatible" | "deterministic_fallback";
+  providerMode: "openrouter" | "openai_compatible" | "mock" | "deterministic_fallback";
   modelUsed: string;
   businessQuestion: string;
   datasetContext: {
@@ -516,7 +516,7 @@ export interface RootCauseRunRecord {
   mappingId: string;
   analysisId: string;
   status: "running" | "succeeded" | "degraded_deterministic" | "failed" | "cancelled";
-  providerMode: "openrouter" | "openai_compatible" | "deterministic_fallback";
+  providerMode: "openrouter" | "openai_compatible" | "mock" | "deterministic_fallback";
   modelUsed: string;
   retryCount: number;
   startedAt: string;
@@ -533,4 +533,49 @@ export interface RootCauseRunRecord {
   briefId?: string;
   actionBrief?: BusinessActionBrief;
   errorMessage?: string;
+}
+
+// ============================================================================
+// 5. Shared AI Copilot & Dashboard Integration Contracts
+// ============================================================================
+
+export const AiCopilotRequestSchema = z.object({
+  question: z.string().trim().min(1, "Enter a question or prompt.").max(2000),
+  datasetId: SafeIdSchema.optional(),
+  runId: SafeIdSchema.optional(),
+  briefId: SafeIdSchema.optional(),
+  contextSurface: z.enum(["chat_widget", "dashboard_copilot", "workspace"]).optional(),
+});
+
+export type AiCopilotRequest = z.infer<typeof AiCopilotRequestSchema>;
+
+export interface AiCopilotResponse {
+  reply: string;
+  providerMode: "openrouter" | "openai_compatible" | "mock" | "deterministic_fallback";
+  modelUsed: string;
+  groundedIn: {
+    datasetCount: number;
+    runCount: number;
+    briefCount: number;
+    activeDatasetName?: string;
+    activeRunId?: string;
+    activeBriefId?: string;
+    evidenceIds: string[];
+  };
+  generatedAt: string;
+}
+
+export interface DashboardOverviewResponse {
+  generatedAt: string;
+  aiProvider: HealthResponse["aiProvider"];
+  storage: HealthResponse["storage"];
+  counts: {
+    datasets: number;
+    runs: number;
+    briefs: number;
+    evidenceRecords: number;
+  };
+  datasets: DatasetRecord[];
+  runs: RootCauseRunRecord[];
+  briefs: BusinessActionBrief[];
 }

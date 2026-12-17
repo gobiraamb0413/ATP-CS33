@@ -3,31 +3,102 @@ import {
   ShieldCheck,
   FileSearch,
   CheckCircle2,
-  AlertTriangle,
-  Database,
-  ExternalLink,
-  Table,
-  Filter,
-  BarChart,
-  Eye
 } from "lucide-react";
+import type { RootCauseRunRecord } from "@shared/contracts";
 import { StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 import { cn } from "@/team/sarukan/services/utils";
 
 
 interface EvidenceLedgerProps {
-  
   scenario: StartupScenario;
+  liveRun?: RootCauseRunRecord | null;
 }
 
 
-export const EvidenceLedger: React.FC<EvidenceLedgerProps> = ({ scenario }) => {
+export const EvidenceLedger: React.FC<EvidenceLedgerProps> = ({ scenario, liveRun }) => {
 
   const [selectedClaimId, setSelectedClaimId] = useState<string>(scenario.evidenceItems[0]?.claimId || "");
 
 
   const [activeTab, setActiveTab] = useState<"claims" | "preview">("claims");
 
+  const [selectedLiveEvdId, setSelectedLiveEvdId] = useState<string>(
+    liveRun?.evidenceLedger?.[0]?.evidenceId || ""
+  );
+
+  if (liveRun && liveRun.evidenceLedger.length > 0) {
+    const activeEvd =
+      liveRun.evidenceLedger.find((e) => e.evidenceId === selectedLiveEvdId) ||
+      liveRun.evidenceLedger[0];
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+          <div>
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              Live Evidence Ledger &amp; Verifiable Lineage ({liveRun.runId})
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Real deterministic EVD-* records audited by Stage 8 ({liveRun.evidenceLedger.length} records).
+            </p>
+          </div>
+          <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-background border border-border text-emerald-600 dark:text-emerald-400">
+            Critique Passed: {liveRun.critiqueSummary?.passed ? "Yes" : "No"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 space-y-3">
+            {liveRun.evidenceLedger.map((evd) => {
+              const isSelected = evd.evidenceId === activeEvd.evidenceId;
+              return (
+                <div
+                  key={evd.evidenceId}
+                  onClick={() => setSelectedLiveEvdId(evd.evidenceId)}
+                  className={cn(
+                    "p-4 rounded-xl border transition-all cursor-pointer space-y-2",
+                    isSelected
+                      ? "bg-muted/40 border-foreground/30 shadow-md ring-1 ring-foreground/20"
+                      : "bg-background/80 hover:bg-muted/30 border-border/70 text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                      {evd.evidenceId}
+                    </span>
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                      {evd.category}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-foreground leading-relaxed">{evd.measuredFact}</p>
+                  <div className="text-[11px] font-mono text-muted-foreground pt-1 border-t border-border/50 flex justify-between">
+                    <span>Columns: {evd.columnsUsed.join(", ")}</span>
+                    <span>n = {evd.sampleSize}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="rounded-xl border border-border bg-muted/20 p-5 sticky top-24 space-y-4">
+              <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2">
+                  <FileSearch className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs font-bold text-foreground font-mono">{activeEvd.evidenceId} · {activeEvd.title}</span>
+                </div>
+                <span className="text-[11px] font-mono text-muted-foreground">{activeEvd.formulaOrMethod}</span>
+              </div>
+              <pre className="p-3 rounded-lg bg-zinc-950 text-emerald-300 font-mono text-[11px] overflow-x-auto max-h-80">
+                {JSON.stringify(activeEvd, null, 2)}
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const selectedClaim = scenario.evidenceItems.find((c) => c.claimId === selectedClaimId) || scenario.evidenceItems[0];
 

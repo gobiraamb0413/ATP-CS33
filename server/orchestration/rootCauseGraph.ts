@@ -20,7 +20,7 @@ import { logEvent } from "../utils/logger";
 import { buildBusinessActionBrief } from "./briefGenerator";
 import { verifyCandidateClaims } from "./claimVerifier";
 import { ScopedMcpToolkit } from "./mcpTools";
-import { createOpenRouterCompatibleClient, LlmProviderClient } from "./modelProvider";
+import { createLlmProviderClient, LlmProviderClient } from "./modelProvider";
 import {
   HypothesisFormulationOutput,
   HypothesisFormulationOutputSchema,
@@ -208,7 +208,7 @@ export async function executeRootCausePipeline(
   const runId = params.runId || makeShortId("run");
   const startedAt = new Date().toISOString();
   const startedMs = Date.now();
-  const llmClient = params.llmClient ?? createOpenRouterCompatibleClient(params.config);
+  const llmClient = params.llmClient ?? createLlmProviderClient(params.config);
   const toolkit = new ScopedMcpToolkit({
     dataset: params.dataset,
     versionMeta: params.versionMeta,
@@ -387,11 +387,57 @@ export async function executeRootCausePipeline(
     })
 
     // Stage 5: Deterministic KPI & Variance Decomposition (AG-04)
-    .addNode("stage5_kpi_variance", async () => {
+    .addNode("stage5_kpi_variance", async (state) => {
       checkCancelled();
       const t0 = Date.now();
-      const kpiCall = toolkit.readKpiVariance();
-      const fullAna = toolkit.getOrComputeDeterministicAnalysis();
+      let kpiCall: ReturnType<typeof toolkit.readKpiVariance>;
+      let fullAna: ReturnType<typeof toolkit.getOrComputeDeterministicAnalysis>;
+      try {
+        kpiCall = toolkit.readKpiVariance();
+        fullAna = toolkit.getOrComputeDeterministicAnalysis();
+      } catch (err: any) {
+        const reason = err instanceof Error ? err.message : "Insufficient KPI data for analysis.";
+        return {
+          status: "failed" as const,
+          abortedReason: reason,
+          stageTraces: [
+            buildTrace({
+              stageId: "kpi_variance",
+              status: "failed",
+              startedAtMs: t0,
+              inputSummary: `Computing ${state.mapping.kpiAggregation}(${state.mapping.primaryKpiColumn})`,
+              outputSummary: reason,
+              structuredOutput: { errorCode: err?.code || "INSUFFICIENT_KPI_DATA", validCount: 0 },
+              toolCalls: ["mcp.analytics.run_kpi_variance()"],
+              evidenceRefs: [],
+              errorMessage: reason,
+            }),
+          ],
+        };
+      }
+
+      if (fullAna.kpiSummary.validCount <= 0) {
+        const reason = `Insufficient valid data: 0 valid numeric observations found for KPI '${fullAna.kpiSummary.kpiColumn}'.`;
+        return {
+          status: "failed" as const,
+          abortedReason: reason,
+          analysis: fullAna,
+          evidenceLedger: fullAna.evidenceRecords,
+          stageTraces: [
+            buildTrace({
+              stageId: "kpi_variance",
+              status: "failed",
+              startedAtMs: t0,
+              inputSummary: `Computing ${fullAna.kpiSummary.aggregation}(${fullAna.kpiSummary.kpiColumn})`,
+              outputSummary: reason,
+              structuredOutput: { validCount: 0, kpiColumn: fullAna.kpiSummary.kpiColumn },
+              toolCalls: [kpiCall.toolCall],
+              evidenceRefs: kpiCall.result.evidenceRefs,
+              errorMessage: reason,
+            }),
+          ],
+        };
+      }
 
       return {
         analysis: fullAna,
@@ -579,8 +625,8 @@ export async function executeRootCausePipeline(
           ],
         };
       } catch (err: any) {
-        if (err instanceof AppError && err.code === "RUN_CANCELLED") {
-          throw err;
+        if ((err instanceof AppError && err.code === "RUN_CANCELLED") || (err?.name === "AbortError" && params.signal?.aborted)) {
+          throw err instanceof AppError ? err : new AppError("RUN_CANCELLED", "RootCause run was cancelled.", 409);
         }
         const safeErr = redactSecrets(err?.message || "Model provider call failed.", params.config.llm.apiKey);
 
@@ -735,7 +781,9 @@ export async function executeRootCausePipeline(
     .addConditionalEdges("stage4_mapping_join_audit", (state) =>
       state.abortedReason ? END : "stage5_kpi_variance"
     )
-    .addEdge("stage5_kpi_variance", "stage6_driver_attribution")
+    .addConditionalEdges("stage5_kpi_variance", (state) =>
+      state.abortedReason ? END : "stage6_driver_attribution"
+    )
     .addEdge("stage6_driver_attribution", "stage7_hypothesis_formulation")
     .addConditionalEdges("stage7_hypothesis_formulation", (state) =>
       state.abortedReason ? END : "stage8_evidence_critique"

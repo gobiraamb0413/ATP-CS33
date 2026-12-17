@@ -1,19 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Bot,
   X,
   Send,
   Copy,
-  Check
+  Check,
+  Loader2,
+  AlertCircle
 } from "lucide-react";
+import type { HealthResponse } from "@shared/contracts";
 import { Button } from "@/team/sarukan/components/ui/Button";
 import { StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 import { cn } from "@/team/sarukan/services/utils";
+import { workspaceApi, ApiClientError } from "@/team/nivethith/services/apiClient";
 
 interface AgentCopilotDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   scenario: StartupScenario;
+  activeDatasetId?: string;
+  activeDatasetName?: string;
+  activeRunId?: string;
+  activeBriefId?: string;
+  aiProvider?: HealthResponse["aiProvider"];
 }
 
 interface Message {
@@ -21,6 +30,8 @@ interface Message {
   sender: "user" | "copilot";
   timestamp: string;
   text: string;
+  metaLabel?: string;
+  isError?: boolean;
   codeSnippet?: {
     lang: string;
     code: string;
@@ -30,85 +41,102 @@ interface Message {
 export const AgentCopilotDrawer: React.FC<AgentCopilotDrawerProps> = ({
   isOpen,
   onClose,
-  scenario
+  scenario,
+  activeDatasetId,
+  activeDatasetName,
+  activeRunId,
+  activeBriefId,
+  aiProvider,
 }) => {
+  const initialGreeting = activeDatasetName
+    ? `Connected to live backend dataset '${activeDatasetName}'${activeRunId ? ` (Run ${activeRunId})` : ""}. Ask a question grounded in your verified Evidence Ledger.`
+    : `Shared DevConcord Copilot ready. Upload a dataset or run a RootCause investigation in /workspace for evidence-backed answers (current view: ${scenario.datasetName} preview).`;
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "msg-1",
       sender: "copilot",
-      timestamp: "11:42",
-      text: `Hello! I am your DevConcord Data Science Copilot. I have inspected ${scenario.datasetName} (${scenario.rowCount.toLocaleString()} rows). What diagnostic questions or remediation scripts do you need?`
+      timestamp: "Ready",
+      text: initialGreeting,
     }
   ]);
 
   const [inputText, setInputText] = useState<string>("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMessages([
+      {
+        id: "msg-1",
+        sender: "copilot",
+        timestamp: "Ready",
+        text: initialGreeting,
+      },
+    ]);
+  }, [initialGreeting]);
 
   if (!isOpen) return null;
 
-  const handleSend = (textToSend?: string) => {
-    const q = textToSend || inputText;
-    if (!q.trim()) return;
+  const handleSend = async (textToSend?: string) => {
+    const q = (textToSend || inputText).trim();
+    if (!q || isLoading) return;
 
     const userMsg: Message = {
       id: "u-" + Date.now(),
       sender: "user",
-      timestamp: "Just now",
-      text: q
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      text: q,
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInputText("");
+    setIsLoading(true);
 
-    setTimeout(() => {
-      let replyText = "";
-      let code: { lang: string; code: string } | undefined;
+    try {
+      const response = await workspaceApi.askAiCopilot({
+        question: q,
+        datasetId: activeDatasetId,
+        runId: activeRunId,
+        briefId: activeBriefId,
+        contextSurface: "dashboard_copilot",
+      });
 
-      if (q.toLowerCase().includes("sql") || q.toLowerCase().includes("reproduce")) {
-        replyText = "Here is the exact SQL query to reproduce the database pool wait contention by filtering on batches where payload exceeds 4.2 MB:";
-        code = {
-          lang: "sql",
-          code: `-- Reproduce pool wait time surge during peak ingestion
-SELECT
-  worker_id,
-  AVG(pool_wait_ms) AS avg_wait_ms,
-  MAX(pool_wait_ms) AS max_wait_ms,
-  COUNT(*) FILTER (WHERE timeout_event = 1) AS timeout_count
-FROM worker_telemetry_events
-WHERE timestamp >= '2026-11-02 11:30:00'
-  AND payload_mb > 4.2
-GROUP BY worker_id
-ORDER BY max_wait_ms DESC;`
-        };
-      } else if (q.toLowerCase().includes("terraform") || q.toLowerCase().includes("pool")) {
-        replyText = "Here is the recommended Terraform HCL patch for AWS/Supabase to adjust the session connection pooler to 65 handles with a 5s idle timeout:";
-        code = {
-          lang: "hcl",
-          code: `# Supabase / PostgreSQL Session Pooler Adjustment
-resource "supabase_db_settings" "prod_pooler" {
-  pool_size             = 65
-  max_client_conn       = 250
-  default_pool_size     = 65
-  reserve_pool_size     = 10
-  server_idle_timeout   = 5 # seconds
-}`
-        };
-      } else if (q.toLowerCase().includes("founder") || q.toLowerCase().includes("executive")) {
-        replyText = "Executive Summary for Non-Technical Stakeholders:\n\nOur system slowed down during the 11:42 batch run because several data files arrived at 3x their normal size without compression. This caused our server workers to wait for database handles like cars stuck at a 1-lane tollbooth. We have verified the cause and staged an automated fix to expand capacity from 20 to 65 lanes.";
-      } else {
-        replyText = `Based on the audited evidence in ${scenario.datasetName}, the primary bottleneck accounts for 68.4% of total variance. All claims have been verified against raw row traces with a 98.8% confidence score.`;
-      }
+      const evdCount = response.groundedIn.evidenceIds.length;
+      const modeBadge =
+        response.providerMode === "deterministic_fallback"
+          ? "Deterministic Grounding"
+          : `${response.providerMode} (${response.modelUsed})`;
 
-      const copilotMsg: Message = {
-        id: "c-" + Date.now(),
-        sender: "copilot",
-        timestamp: "Just now",
-        text: replyText,
-        codeSnippet: code
-      };
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: "c-" + Date.now(),
+          sender: "copilot",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          text: response.reply,
+          metaLabel: `${modeBadge} · ${evdCount} EVD refs`,
+        },
+      ]);
+    } catch (err) {
+      const errMessage =
+        err instanceof ApiClientError
+          ? err.message
+          : "Cannot reach backend shared AI service (/api/v1/ai/copilot).";
 
-      setMessages((prev) => [...prev, copilotMsg]);
-    }, 600);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: "c-" + Date.now(),
+          sender: "copilot",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          text: `Shared AI service error: ${errMessage}`,
+          isError: true,
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCopy = (id: string, code: string) => {
@@ -126,11 +154,11 @@ resource "supabase_db_settings" "prod_pooler" {
           </div>
           <div>
             <h3 className="text-xs font-bold text-foreground">
-              DevConcord Data Science Copilot
+              DevConcord Shared AI Copilot
             </h3>
             <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Connected to active sandbox
+              {aiProvider?.configured ? `${aiProvider.provider} (${aiProvider.model})` : "Grounded Deterministic Mode"}
             </span>
           </div>
         </div>
@@ -145,22 +173,22 @@ resource "supabase_db_settings" "prod_pooler" {
 
       <div className="p-3 border-b border-border/60 bg-muted/15 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
         <button
-          onClick={() => handleSend("Generate SQL Reproducer Query")}
+          onClick={() => handleSend("Summarize the verified key findings and EVD citations")}
           className="px-2.5 py-1 rounded-full bg-background border border-border hover:border-foreground/30 text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground transition-all cursor-pointer"
         >
-          Generate SQL Reproducer
+          Summarize EVD Findings
         </button>
         <button
-          onClick={() => handleSend("Draft Terraform Pool Expansion Config")}
+          onClick={() => handleSend("What actions are prioritised in the latest Business Action Brief?")}
           className="px-2.5 py-1 rounded-full bg-background border border-border hover:border-foreground/30 text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground transition-all cursor-pointer"
         >
-          Terraform Fix
+          Prioritised Actions
         </button>
         <button
-          onClick={() => handleSend("Explain to Non-Technical Founders")}
+          onClick={() => handleSend("What datasets and quality status are currently loaded?")}
           className="px-2.5 py-1 rounded-full bg-background border border-border hover:border-foreground/30 text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground transition-all cursor-pointer"
         >
-          Founder Summary
+          Dataset Status
         </button>
       </div>
 
@@ -173,8 +201,13 @@ resource "supabase_db_settings" "prod_pooler" {
               m.sender === "user" ? "ml-auto items-end" : "mr-auto items-start"
             )}
           >
-            <div className="text-[10px] text-muted-foreground font-mono">
-              {m.sender === "user" ? "You" : "DevConcord Copilot"} · {m.timestamp}
+            <div className="text-[10px] text-muted-foreground font-mono flex items-center gap-1.5">
+              <span>{m.sender === "user" ? "You" : "DevConcord Copilot"} · {m.timestamp}</span>
+              {m.metaLabel && (
+                <span className="px-1.5 py-0.2 rounded bg-muted border border-border/60 text-[9px]">
+                  {m.metaLabel}
+                </span>
+              )}
             </div>
 
             <div
@@ -182,9 +215,12 @@ resource "supabase_db_settings" "prod_pooler" {
                 "p-3 rounded-2xl leading-relaxed",
                 m.sender === "user"
                   ? "bg-foreground text-background font-medium rounded-tr-none"
-                  : "bg-muted/50 border border-border text-foreground rounded-tl-none whitespace-pre-wrap"
+                  : m.isError
+                    ? "bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-tl-none whitespace-pre-wrap"
+                    : "bg-muted/50 border border-border text-foreground rounded-tl-none whitespace-pre-wrap"
               )}
             >
+              {m.isError && <AlertCircle className="h-3.5 w-3.5 inline mr-1.5 mb-0.5" />}
               {m.text}
 
               {m.codeSnippet && (
@@ -234,9 +270,10 @@ resource "supabase_db_settings" "prod_pooler" {
           <Button
             type="submit"
             size="sm"
-            className="h-8 w-8 p-0 rounded-xl bg-foreground text-background shrink-0"
+            disabled={isLoading || !inputText.trim()}
+            className="h-8 w-8 p-0 rounded-xl bg-foreground text-background shrink-0 disabled:opacity-40"
           >
-            <Send className="h-3.5 w-3.5" />
+            {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           </Button>
         </form>
       </div>

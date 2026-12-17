@@ -166,8 +166,18 @@ export function verifyCandidateClaims(
     const citedRecords = rec.supportingEvidenceRefs
       .map((ref) => ledgerMap.get(ref)!)
       .filter(Boolean);
+    const recText = `${rec.action} ${rec.expectedImpact}`;
+    if (FORBIDDEN_CAUSAL_PATTERNS.some((rx) => rx.test(recText))) {
+      rejectedFindings.push({
+        id: rec.recommendationId,
+        reason:
+          "Recommendation asserts definitive causation from observational data. Frame as targeted intervention or triage.",
+      });
+      continue;
+    }
+
     const evidenceNumbers = extractNumbersFromEvidenceRecords(citedRecords);
-    const quotedNumbers = extractMetricNumbersFromText(`${rec.action} ${rec.expectedImpact}`);
+    const quotedNumbers = extractMetricNumbersFromText(recText);
     const ungrounded = quotedNumbers.filter((q) => !isNumberGroundedInPool(q, evidenceNumbers));
 
     if (ungrounded.length > 0) {

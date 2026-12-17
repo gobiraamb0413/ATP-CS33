@@ -15,33 +15,23 @@ const initialMessages: ChatMessage[] = [
   {
     id: "1",
     role: "ai",
-    content: `👋 Hi! I'm the **DevConcord Supervisor Agent**, your autonomous data intelligence co-pilot. I coordinate specialized agents for data engineering, ML modeling, SHAP explainability, and executive reporting.\n\nWhat data intelligence goal would you like to execute today?`,
+    content: `Hi! I'm the **DevConcord Copilot**, connected to the backend workspace engine and shared AI router.\n\nAsk me about your uploaded datasets, RootCause findings, or how to inspect evidence in **/workspace**.`,
     timestamp: new Date(Date.now() - 120000),
   },
 ];
 
 const promptSuggestions = [
-  "Predict customer churn risk",
-  "Run 9-stage ML pipeline",
-  "Generate SHAP explainability report",
-  "Connect PostgreSQL via Database MCP",
+  "What datasets are currently loaded?",
+  "Summarize the latest Business Action Brief",
+  "How does the 9-stage RootCause pipeline work?",
+  "Explain Stage 8 evidence verification",
 ];
 
-const cannedResponses = {
-  default: `I've parsed your objective with the Supervisor Agent. Here is the recommended execution plan:\n\n1. Ingest dataset via **File/Database MCP**\n2. Run automated validation & feature synthesis\n3. Train baseline and tuned ensemble models\n4. Compute SHAP explainability & self-critique metrics\n5. Output board-ready executive summary\n\nShall I trigger the multi-agent workflow now?`,
-  churn: `**Goal Initiated:** Customer Churn Prediction\n\n✓ **Supervisor Agent:** Delegated tasks across 4 agents\n✓ **Data Eng Agent:** Cleaned 48,200 records (0 nulls remaining)\n✓ **ML Agent:** Trained LightGBM & XGBoost (ROC-AUC: **0.941**)\n✓ **Explainability Agent:** Extracted top churn drivers:\n  • \`contract_type = month-to-month\` (+0.38 SHAP)\n  • \`monthly_charges > $85\` (+0.24 SHAP)\n  • \`support_tickets > 3\` (+0.19 SHAP)\n\nExecutive report & MLflow run **#run-8492** ready. Shall I export the PDF synthesis?`,
-  pipeline: `**Executing 9-Stage Machine Learning Pipeline...**\n\n1. 🗄️ Ingestion: CSV/Parquet ingested via File MCP\n2. 🔍 Validation: Schema verified (24 features, 0 drift)\n3. 🧹 Cleaning: Outliers clipped, standard scaling applied\n4. ⚙️ Feature Eng: Polynomial interactions generated\n5. 🧠 Model Training: Gradient Boosting vs Random Forest\n6. 📊 Evaluation: F1-Score: **0.912**, Log-Loss: **0.18**\n7. 💡 Explainability: SHAP summary beeswarm plot computed\n8. 🎯 Predictions: Scored 10,000 live entities\n9. 📄 Reporting: Board-level PDF generated\n\nAll 9 stages passed verification!`,
-  explainability: `**Explainability Agent Analysis (SHAP & LIME)**\n\n• **Global Feature Importance:** Top 3 features account for 68% of model variance.\n• **Local Attribution:** Inspected high-risk sample \`ID-83921\` (Risk score: **89.4%**)\n  - Negative tenure: **-12 months** (+41% risk)\n  - Payment delays: **2 cycles** (+28% risk)\n• **Evidence Critique:** Confidence interval 95% [0.86, 0.92]. No algorithmic demographic bias detected.\n\nWould you like the full interactive waterfall plot?`,
-  mcp: `**Database MCP Connector Status:**\n\n✓ Connected: \`postgresql://db.enterprise.internal:5432/analytics\`\n✓ Schema indexed: **14 tables**, **182 columns** detected\n✓ pgvector extension: **v0.7.0 active** (1536-dim embeddings)\n✓ Row-Level Security: Active & enforced\n\nReady to stream live transactional tables into the Data Engineering Agent.`,
-};
-
-function getBotResponse(query: string): string {
-  const q = query.toLowerCase();
-  if (q.includes("churn") || q.includes("customer") || q.includes("retention")) return cannedResponses.churn;
-  if (q.includes("pipeline") || q.includes("9-stage") || q.includes("train") || q.includes("ml") || q.includes("model")) return cannedResponses.pipeline;
-  if (q.includes("explain") || q.includes("shap") || q.includes("lime") || q.includes("interpret") || q.includes("report")) return cannedResponses.explainability;
-  if (q.includes("mcp") || q.includes("database") || q.includes("postgres") || q.includes("sql") || q.includes("connect")) return cannedResponses.mcp;
-  return cannedResponses.default;
+function buildOfflineNotice(query: string): string {
+  return (
+    `**Backend API Offline** — Could not reach \`/api/v1/demo/chat\` to inspect live workspace datasets for *"${query.slice(0, 120)}"*.\n\n` +
+    `To connect the shared AI & deterministic analytics backend locally, run \`npm run dev:full\` and open **/workspace** to upload CSV/XLSX datasets and inspect verifiable EVD-* evidence.`
+  );
 }
 
 const FormatMessage: React.FC<{ content: string }> = ({ content }) => {
@@ -138,7 +128,7 @@ export const ChatWidget: React.FC = () => {
         },
       ]);
     } catch {
-      const reply = getBotResponse(trimmed);
+      const reply = buildOfflineNotice(trimmed);
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== "typing"),
         {

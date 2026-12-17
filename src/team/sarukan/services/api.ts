@@ -1,7 +1,7 @@
 const API_BASE_URL =
   (typeof window !== "undefined" && (window as any).__DEVCONCORD_API_URL__) ||
   (import.meta as any).env?.VITE_API_URL ||
-  "http://localhost:8000/api/v1";
+  "/api/v1";
 
 export interface DemoBootstrapData {
   user_id: string;

@@ -13,6 +13,9 @@ interface DashboardHeaderProps {
   onOpenApprovals: () => void;
   onOpenSettings: () => void;
   runStatus: "idle" | "running" | "waiting_approval" | "completed";
+  workspaceLabel?: string;
+  environmentBadge?: string;
+  operatorName?: string;
 }
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
@@ -21,7 +24,16 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   pendingApprovalsCount,
   onOpenApprovals,
   onOpenSettings,
+  workspaceLabel = "DevConcord Intelligence",
+  environmentBadge = "Local API",
+  operatorName = "Operator",
 }) => {
+  const initials = operatorName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "O")
+    .join("");
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md px-4 sm:px-8 py-3 flex items-center justify-between gap-4 transition-colors">
       <div className="flex items-center gap-4">
@@ -47,9 +59,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
         <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
           <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-foreground font-semibold">Acme Automation Systems</span>
+          <span className="text-foreground font-semibold">{workspaceLabel}</span>
           <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-muted/60 border border-border/60">
-            Prod-EU
+            {environmentBadge}
           </span>
         </div>
       </div>
@@ -84,9 +96,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
         <div className="flex items-center gap-2 pl-1 border-l border-border/60">
           <div className="h-7 w-7 rounded-full bg-zinc-800 dark:bg-zinc-200 text-zinc-100 dark:text-zinc-900 font-bold text-[11px] flex items-center justify-center">
-            AO
+            {initials || "OP"}
           </div>
-          <span className="text-xs font-medium text-foreground hidden lg:inline">Alex (CTO)</span>
+          <span className="text-xs font-medium text-foreground hidden lg:inline">{operatorName}</span>
         </div>
       </div>
     </header>

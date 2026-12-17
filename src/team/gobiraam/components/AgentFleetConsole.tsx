@@ -1,14 +1,8 @@
 import React, { useState } from "react";
 import {
   Terminal,
-  Cpu,
   Bot,
-  Activity,
-  CheckCircle2,
-  AlertTriangle,
-  RotateCcw
 } from "lucide-react";
-import { Button } from "@/team/sarukan/components/ui/Button";
 import { StartupScenario } from "@/team/sarukan/services/StartupTelemetrySample";
 import { cn } from "@/team/sarukan/services/utils";
 

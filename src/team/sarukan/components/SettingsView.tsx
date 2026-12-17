@@ -64,14 +64,14 @@ export const DEFAULT_SETTINGS: SystemSettingsState = {
   defaultApproverRole: "Lead DevOps / CTO",
   auditRetentionDays: 90,
   dbPoolSize: 65,
-  storageBucket: "gs://devconcord-prod-telemetry-eu",
+  storageBucket: ".data (local file repository)",
   llmProvider: "ollama",
-  llmModel: "llama3.2:latest",
+  llmModel: "configured via server .env",
   ollamaEndpoint: "http://localhost:11434",
-  openaiApiKey: "sk-proj-****************",
-  geminiApiKey: "AIzaSy****************",
-  slackWebhookUrl: "https://hooks.slack.com/services/T00/B00/XXXX",
-  pagerDutyKey: "pd-live-key-4912",
+  openaiApiKey: "",
+  geminiApiKey: "",
+  slackWebhookUrl: "",
+  pagerDutyKey: "",
   notifyOnGate: true,
   notifyOnIncident: true
 };
@@ -93,9 +93,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [inviteCopied, setInviteCopied] = useState<boolean>(false);
 
   const teamMembers = [
-    { name: "Alex Rivera", email: "alex@acmeautomation.io", role: "Owner / CTO", status: "Active" },
-    { name: "Sarah Chen", email: "sarah.c@acmeautomation.io", role: "Lead Data Engineer", status: "Active" },
-    { name: "Marcus Vance", email: "m.vance@acmeautomation.io", role: "Product Operations", status: "Active" }
+    { name: "Operator Account", email: "operator@devconcord.local", role: "Workspace Lead", status: "Active" },
   ];
 
   const handleSave = () => {

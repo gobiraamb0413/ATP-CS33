@@ -120,6 +120,22 @@ export function createRootCauseRouter(
         await repo.saveAnalysis(analysis);
       }
 
+      await repo.saveRun({
+        runId,
+        question: input.question,
+        datasetId: dataset.datasetId,
+        datasetVersionId: versionMeta.versionId,
+        mappingId: mapping.mappingId,
+        analysisId: analysis.analysisId,
+        status: "running",
+        providerMode: config.llm.providerType === "unconfigured" ? "deterministic_fallback" : config.llm.providerType,
+        modelUsed: config.llm.isConfigured ? config.llm.model : "deterministic-evidence-synthesizer",
+        retryCount: 0,
+        startedAt: new Date().toISOString(),
+        stageTraces: [],
+        evidenceLedger: analysis.evidenceRecords,
+      });
+
       const runRecord = await executeRootCausePipeline({
         runId,
         question: input.question,
@@ -138,7 +154,13 @@ export function createRootCauseRouter(
       }
       await repo.saveRun(runRecord);
 
-      res.status(runRecord.status === "failed" ? 422 : 201).json({ run: runRecord });
+      const httpStatus =
+        runRecord.status === "failed"
+          ? 422
+          : runRecord.status === "cancelled"
+            ? 409
+            : 201;
+      res.status(httpStatus).json({ run: runRecord });
     } catch (err) {
       next(err);
     } finally {

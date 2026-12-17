@@ -20,5 +20,5 @@
       "@shared/*": ["shared/*"]
     }
   },
-  "include": ["shared", "server", "scripts", "tests"]
+  "include": ["shared", "server", "scripts", "tests/**/*.test.ts"]
 }

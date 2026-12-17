@@ -15,6 +15,9 @@ import type {
   RootCauseRunRecord,
   BusinessActionBrief,
   PrimitiveCell,
+  AiCopilotRequest,
+  AiCopilotResponse,
+  DashboardOverviewResponse,
 } from "@shared/contracts";
 
 const DEFAULT_API_BASE_URL =
@@ -265,5 +268,19 @@ export const workspaceApi = {
     return `${DEFAULT_API_BASE_URL}/briefs/${encodeURIComponent(briefId)}/export?format=${format}${
       inline ? "&inline=1" : ""
     }`;
+  },
+
+  getDashboardOverview(): Promise<DashboardOverviewResponse> {
+    return requestJson<DashboardOverviewResponse>("/dashboard/overview", {
+      timeoutMs: 12000,
+    });
+  },
+
+  askAiCopilot(input: AiCopilotRequest): Promise<AiCopilotResponse> {
+    return requestJson<AiCopilotResponse>("/ai/copilot", {
+      method: "POST",
+      body: JSON.stringify(input),
+      timeoutMs: 45000,
+    });
   },
 };

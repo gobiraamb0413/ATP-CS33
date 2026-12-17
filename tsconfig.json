@@ -21,6 +21,6 @@
       "@shared/*": ["shared/*"]
     }
   },
-  "include": ["src", "shared"],
+  "include": ["src", "shared", "tests/**/*.test.tsx"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
