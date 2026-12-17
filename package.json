@@ -5,26 +5,52 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:full": "concurrently -n web,api -c cyan,green \"npm run dev\" \"npm run dev:server\"",
+    "start:server": "tsx server/index.ts",
+    "build": "tsc && tsc -p tsconfig.server.json && vite build",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fixtures:generate": "tsx scripts/generateFixtures.ts",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.5",
+    "@langchain/langgraph": "^1.8.1",
     "clsx": "^2.1.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.3",
     "lenis": "^1.3.26",
     "lucide-react": "^0.460.0",
+    "multer": "^2.5.0",
+    "papaparse": "^5.7.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/supertest": "^7.2.1",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
+    "concurrently": "^10.1.0",
     "postcss": "^8.4.49",
+    "supertest": "^7.3.2",
     "tailwindcss": "^3.4.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "vitest": "^2.1.9"
   }
 }

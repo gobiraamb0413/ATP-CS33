@@ -4,6 +4,9 @@ node_modules/
 # Production build
 dist/
 
+# Local runtime storage (uploaded datasets, versions, run traces)
+.data/
+
 # Local env files
 .env
 .env.local
